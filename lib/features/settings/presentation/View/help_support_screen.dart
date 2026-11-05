@@ -1,348 +1,496 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
-import 'package:heraj_meem/config/app_color.dart';
-import 'package:heraj_meem/config/app_font.dart';
-import 'package:heraj_meem/ui/shared_widgets/scaffold_back_ground.dart';
-import 'package:heraj_meem/ui/shared_widgets/custom_filled_button.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:url_launcher/url_launcher_string.dart';
+import '../../../../config/app_font.dart';
+import '../manager/support_provider.dart';
+import 'create_ticket_screen.dart';
+import 'ticket_details_screen.dart';
 
-class HelpSupportScreen extends StatelessWidget {
+class HelpSupportScreen extends ConsumerWidget {
   const HelpSupportScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return ScaffoldBackGround(
-      title: 'Help & Support'.tr,
-      isRoot: false,
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom,
-          left: 20,
-          right: 20,
-        ),
-        child: CustomFilledButton(
-          text: "Ok".tr,
-          fontColor: Colors.white,
-          color: AppColor.primary,
-          onPressed: () => Get.back(),
-        ),
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Support Contact Section
-            _ContactSection(
-              title: 'Customer Support'.tr,
-              icon: Icons.support_agent,
-              color: AppColor.primary,
-              contacts: [
-                _ContactItem(
-                  icon: Icons.email_outlined,
-                  label: 'Email'.tr,
-                  value: 'support@esyasatgo.com',
-                  onTap: () => _launchEmail('support@esyasatgo.com'),
-                ),
-                _ContactItem(
-                  icon: Icons.language_outlined,
-                  label: 'Website'.tr,
-                  value: 'www.esyasatgo.com',
-                  onTap: () => _launchUrl('https://esyasatgo.com'),
-                ),
-                _ContactItem(
-                  icon: Icons.phone_outlined,
-                  label: 'Phone'.tr,
-                  value: 'Contact us through the app'.tr,
-                  onTap: null,
-                ),
-              ],
-            ),
-            const Gap(24),
-            // Admin Contact Section
-            _ContactSection(
-              title: 'Admin Contact'.tr,
-              icon: Icons.admin_panel_settings_outlined,
-              color: AppColor.primaryDark,
-              contacts: [
-                _ContactItem(
-                  icon: Icons.email_outlined,
-                  label: 'Admin Email'.tr,
-                  value: 'admin@esyasatgo.com',
-                  onTap: () => _launchEmail('admin@esyasatgo.com'),
-                ),
-                _ContactItem(
-                  icon: Icons.business_outlined,
-                  label: 'Business Inquiries'.tr,
-                  value: 'business@esyasatgo.com',
-                  onTap: () => _launchEmail('business@esyasatgo.com'),
-                ),
-              ],
-            ),
-            const Gap(24),
-            _HelpInfoSection(),
-            Gap(MediaQuery.of(context).padding.bottom + 40),
-          ],
-        ),
-      ),
-    );
+  Future<void> _launchPhone(String phone) async {
+    final cleanPhone = phone.replaceAll(RegExp(r'\s+'), '');
+    final uri = 'tel:$cleanPhone';
+    if (await canLaunchUrlString(uri)) {
+      await launchUrlString(uri);
+    }
   }
 
   Future<void> _launchEmail(String email) async {
-    final Uri emailUri = Uri(
-      scheme: 'mailto',
-      path: email,
-      query: 'subject=Support Request&body=This is a support request.',
-    );
-    if (await canLaunchUrlString(emailUri.toString())) {
-      await launchUrlString(emailUri.toString());
-    } else {
-      Get.snackbar(
-        'Error'.tr,
-        'Could not open email client'.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+    final uri = 'mailto:$email?subject=Baho%20Support%20Request';
+    if (await canLaunchUrlString(uri)) {
+      await launchUrlString(uri);
     }
   }
 
-  Future<void> _launchUrl(String url) async {
-    if (await canLaunchUrlString(url)) {
-      await launchUrlString(url, mode: LaunchMode.externalApplication);
-    } else {
-      Get.snackbar(
-        'Error'.tr,
-        'Could not open website'.tr,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+  String _formatCategory(String category) {
+    switch (category.toLowerCase()) {
+      case 'ads':
+        return 'Ads'.tr;
+      case 'payment':
+        return 'Payment'.tr;
+      case 'verification':
+        return 'Verification'.tr;
+      case 'other':
+      default:
+        return 'Other'.tr;
     }
   }
-}
 
-class _ContactSection extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final Color color;
-  final List<_ContactItem> contacts;
-
-  const _ContactSection({
-    required this.title,
-    required this.icon,
-    required this.color,
-    required this.contacts,
-  });
+  Color _getStatusColor(String status) {
+    switch (status.toUpperCase()) {
+      case 'OPEN':
+        return Colors.green.shade600;
+      case 'CLOSED':
+        return Colors.grey.shade600;
+      case 'IN_PROGRESS':
+        return Colors.orange.shade700;
+      default:
+        return AppColor.primary;
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColor.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(15),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final contactAsync = ref.watch(publicContactProvider);
+    final ticketsAsync = ref.watch(supportTicketsProvider);
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8F9FA),
+      appBar: AppBar(
+        backgroundColor: AppColor.primary,
+        elevation: 0,
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Get.back(),
+        ),
+        title: Text(
+          'Help & Support'.tr,
+          style: AppFont.font18W700Black.copyWith(color: Colors.white),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh, color: Colors.white),
+            onPressed: () {
+              ref.invalidate(publicContactProvider);
+              ref.invalidate(supportTicketsProvider);
+            },
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: AppColor.primary,
+        icon: const Icon(Icons.add, color: Colors.white),
+        label: Text(
+          'Create Ticket'.tr,
+          style: AppFont.font14W500Black.copyWith(color: Colors.white),
+        ),
+        onPressed: () {
+          Get.to(() => const CreateTicketScreen());
+        },
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(publicContactProvider);
+          ref.invalidate(supportTicketsProvider);
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: color.withAlpha(25),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: color, size: 24),
+              // Contact Information Header
+              Text(
+                'Contact Information'.tr,
+                style: AppFont.font16W700Black,
               ),
               const Gap(12),
-              Expanded(
-                child: Text(
-                  title,
-                  style: AppFont.font18W700Black,
+
+              // Contact Information Card
+              contactAsync.when(
+                loading: () => Container(
+                  height: 90,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Center(child: CircularProgressIndicator()),
                 ),
+                error: (error, _) => Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.contact_support_outlined, color: AppColor.primary),
+                      const Gap(12),
+                      Expanded(
+                        child: Text(
+                          'Direct Contact'.tr,
+                          style: AppFont.font14W500Black,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                data: (contact) {
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.04),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        if (contact.phone.isNotEmpty)
+                          ListTile(
+                            leading: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.green.shade50,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.phone_outlined,
+                                color: Colors.green.shade700,
+                                size: 22,
+                              ),
+                            ),
+                            title: Text(
+                              contact.phone,
+                              style: AppFont.font14W700Black,
+                              textDirection: TextDirection.ltr,
+                            ),
+                            subtitle: Text(
+                              'Phone'.tr,
+                              style: AppFont.font12w500Grey2,
+                            ),
+                            trailing: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.green.shade50,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Icon(
+                                Icons.call,
+                                size: 18,
+                                color: Colors.green.shade700,
+                              ),
+                            ),
+                            onTap: () => _launchPhone(contact.phone),
+                          ),
+                        if (contact.phone.isNotEmpty && contact.email.isNotEmpty)
+                          Divider(height: 1, color: Colors.grey.shade200),
+                        if (contact.email.isNotEmpty)
+                          ListTile(
+                            leading: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: AppColor.primary.withOpacity(0.1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.email_outlined,
+                                color: AppColor.primary,
+                                size: 22,
+                              ),
+                            ),
+                            title: Text(
+                              contact.email,
+                              style: AppFont.font14W700Black,
+                            ),
+                            subtitle: Text(
+                              'Email'.tr,
+                              style: AppFont.font12w500Grey2,
+                            ),
+                            trailing: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColor.primary.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Icon(
+                                Icons.mail_outline,
+                                size: 18,
+                                color: AppColor.primary,
+                              ),
+                            ),
+                            onTap: () => _launchEmail(contact.email),
+                          ),
+                      ],
+                    ),
+                  );
+                },
               ),
-            ],
-          ),
-          const Gap(20),
-          ...contacts.map((contact) => Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: contact,
-              )),
-        ],
-      ),
-    );
-  }
-}
 
-class _ContactItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-  final VoidCallback? onTap;
+              const Gap(28),
 
-  const _ContactItem({
-    required this.icon,
-    required this.label,
-    required this.value,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: onTap != null ? AppColor.primaryWhite : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: AppColor.grey1,
-            width: 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: onTap != null ? AppColor.primary : AppColor.grey2,
-              size: 24,
-            ),
-            const Gap(16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              // My Tickets Section Header
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    label,
-                    style: AppFont.font12w500Grey2,
+                    'My Tickets'.tr,
+                    style: AppFont.font16W700Black,
                   ),
-                  const Gap(4),
-                  Text(
-                    value,
-                    style: AppFont.font14W600Black,
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColor.primary,
+                    ),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text(
+                      'Create Ticket'.tr,
+                      style: AppFont.font12w500Grey2.copyWith(
+                        color: AppColor.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    onPressed: () {
+                      Get.to(() => const CreateTicketScreen());
+                    },
                   ),
                 ],
               ),
-            ),
-            if (onTap != null)
-              Icon(
-                Icons.arrow_forward_ios,
-                size: 16,
-                color: AppColor.grey2,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+              const Gap(8),
 
-class _HelpInfoSection extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColor.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(15),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColor.green.withAlpha(25),
-                  borderRadius: BorderRadius.circular(12),
+              // Tickets List
+              ticketsAsync.when(
+                loading: () => const Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 40),
+                    child: CircularProgressIndicator(),
+                  ),
                 ),
-                child: const Icon(
-                  Icons.help_outline,
-                  color: AppColor.green,
-                  size: 24,
+                error: (error, _) => Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Column(
+                    children: [
+                      Icon(Icons.error_outline, size: 40, color: Colors.red.shade300),
+                      const Gap(12),
+                      Text(
+                        'Failed to load tickets'.tr,
+                        style: AppFont.font14W500Black,
+                      ),
+                      const Gap(12),
+                      ElevatedButton(
+                        onPressed: () => ref.invalidate(supportTicketsProvider),
+                        child: Text('Retry'.tr),
+                      ),
+                    ],
+                  ),
                 ),
+                data: (tickets) {
+                  if (tickets.isEmpty) {
+                    return Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(32),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: AppColor.primary.withOpacity(0.08),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.confirmation_number_outlined,
+                              size: 48,
+                              color: AppColor.primary,
+                            ),
+                          ),
+                          const Gap(16),
+                          Text(
+                            'No tickets yet'.tr,
+                            style: AppFont.font16W700Black,
+                          ),
+                          const Gap(8),
+                          Text(
+                            'You have not submitted any support tickets yet'.tr,
+                            style: AppFont.font12w500Grey2,
+                            textAlign: TextAlign.center,
+                          ),
+                          const Gap(20),
+                          ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColor.primary,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 12,
+                              ),
+                            ),
+                            icon: const Icon(Icons.add),
+                            label: Text('Open Ticket'.tr),
+                            onPressed: () {
+                              Get.to(() => const CreateTicketScreen());
+                            },
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  return ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: tickets.length,
+                    separatorBuilder: (_, __) => const Gap(12),
+                    itemBuilder: (context, index) {
+                      final ticket = tickets[index];
+                      final lastMessage = ticket.messages.isNotEmpty
+                          ? ticket.messages.last.body
+                          : '';
+
+                      return InkWell(
+                        onTap: () {
+                          Get.to(() => TicketDetailsScreen(ticketId: ticket.id));
+                        },
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(14),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.04),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      ticket.subject,
+                                      style: AppFont.font16W700Black,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const Gap(8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _getStatusColor(ticket.status)
+                                          .withOpacity(0.12),
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Text(
+                                      ticket.status.tr,
+                                      style: AppFont.font12w500Grey2.copyWith(
+                                        color: _getStatusColor(ticket.status),
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const Gap(8),
+                              if (lastMessage.isNotEmpty)
+                                Text(
+                                  lastMessage,
+                                  style: AppFont.font14W500Grey2,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              const Gap(10),
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColor.primary.withOpacity(0.08),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      _formatCategory(ticket.category),
+                                      style: AppFont.font12w500Grey2.copyWith(
+                                        color: AppColor.primary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  if (ticket.createdAt != null)
+                                    Text(
+                                      DateFormat('yyyy-MM-dd')
+                                          .format(ticket.createdAt!.toLocal()),
+                                      style: AppFont.font12w500Grey2,
+                                    ),
+                                  const Gap(4),
+                                  Icon(
+                                    Icons.arrow_forward_ios,
+                                    size: 12,
+                                    color: AppColor.grey2,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
               ),
-              const Gap(12),
-              Expanded(
-                child: Text(
-                  'How Can We Help?'.tr,
-                  style: AppFont.font18W700Black,
-                ),
-              ),
+
+              const Gap(80),
             ],
           ),
-          const Gap(20),
-          _InfoItem(
-            icon: Icons.info_outline,
-            text:
-                'For technical support, account issues, or general inquiries, please contact our support team.'
-                    .tr,
-          ),
-          const Gap(12),
-          _InfoItem(
-            icon: Icons.business_center_outlined,
-            text:
-                'For business partnerships, advertising, or administrative matters, please contact the admin team.'
-                    .tr,
-          ),
-          const Gap(12),
-          _InfoItem(
-            icon: Icons.access_time_outlined,
-            text:
-                'Our support team typically responds within 24-48 hours during business days.'
-                    .tr,
-          ),
-        ],
+        ),
       ),
-    );
-  }
-}
-
-class _InfoItem extends StatelessWidget {
-  final IconData icon;
-  final String text;
-
-  const _InfoItem({
-    required this.icon,
-    required this.text,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          icon,
-          color: AppColor.primary,
-          size: 20,
-        ),
-        const Gap(12),
-        Expanded(
-          child: Text(
-            text,
-            style: AppFont.font14W500Black.copyWith(
-              color: AppColor.grey2,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
