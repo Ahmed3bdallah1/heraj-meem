@@ -315,7 +315,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         _SocialCircle(
                           color: const Color(0xff4285F4),
                           child: SvgPicture.asset(
-                            Assets.socialMedia.facebookSvg,
+                            Assets.socialMedia.facebook,
                             width: 20,
                             height: 20,
                           ),
@@ -336,7 +336,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           color: Colors.white,
                           bordered: true,
                           child: SvgPicture.asset(
-                            Assets.socialMedia.googleSvg,
+                            Assets.socialMedia.google,
                             width: 20,
                             height: 20,
                           ),
