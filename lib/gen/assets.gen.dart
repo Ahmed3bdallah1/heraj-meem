@@ -14,9 +14,6 @@ import 'package:flutter/widgets.dart';
 class $AssetsBaseGen {
   const $AssetsBaseGen();
 
-  /// File path: assets/base/Logo.png
-  AssetGenImage get logo => const AssetGenImage('assets/base/Logo.png');
-
   /// File path: assets/base/egypt.svg
   String get egypt => 'assets/base/egypt.svg';
 
@@ -46,16 +43,19 @@ class $AssetsBaseGen {
   /// File path: assets/base/loading.gif
   AssetGenImage get loading => const AssetGenImage('assets/base/loading.gif');
 
+  /// File path: assets/base/location.png
+  AssetGenImage get location => const AssetGenImage('assets/base/location.png');
+
   /// File path: assets/base/login_hero.png
   AssetGenImage get loginHero =>
       const AssetGenImage('assets/base/login_hero.png');
 
-  /// File path: assets/base/location.png
-  AssetGenImage get location => const AssetGenImage('assets/base/location.png');
+  /// File path: assets/base/logo.jpeg
+  AssetGenImage get logo => const AssetGenImage('assets/base/logo.jpeg');
 
-  /// File path: assets/base/logo_splash.png
+  /// File path: assets/base/logoSplash.png
   AssetGenImage get logoSplash =>
-      const AssetGenImage('assets/base/logo_splash.png');
+      const AssetGenImage('assets/base/logoSplash.png');
 
   /// File path: assets/base/logo_white.png
   AssetGenImage get logoWhite =>
@@ -96,7 +96,6 @@ class $AssetsBaseGen {
 
   /// List of all assets
   List<dynamic> get values => [
-        logo,
         egypt,
         england,
         error,
@@ -106,8 +105,9 @@ class $AssetsBaseGen {
         getStarted1,
         getStarted2,
         loading,
-        loginHero,
         location,
+        loginHero,
+        logo,
         logoSplash,
         logoWhite,
         noWifi,
@@ -128,31 +128,38 @@ class $AssetsSocialMediaGen {
   const $AssetsSocialMediaGen();
 
   /// File path: assets/social_media/apple.png
-  AssetGenImage get apple =>
+  AssetGenImage get applePng =>
       const AssetGenImage('assets/social_media/apple.png');
 
   /// File path: assets/social_media/apple.svg
   String get appleSvg => 'assets/social_media/apple.svg';
 
-  /// File path: assets/social_media/facebook.svg
-  String get facebookSvg => 'assets/social_media/facebook.svg';
-
-  /// File path: assets/social_media/google.svg
-  String get googleSvg => 'assets/social_media/google.svg';
-
   /// File path: assets/social_media/error_404_outdoor.lottie
   String get error404Outdoor => 'assets/social_media/error_404_outdoor.lottie';
+
+  /// File path: assets/social_media/facebook.svg
+  String get facebook => 'assets/social_media/facebook.svg';
 
   /// File path: assets/social_media/gmail.png
   AssetGenImage get gmail =>
       const AssetGenImage('assets/social_media/gmail.png');
 
+  /// File path: assets/social_media/google.svg
+  String get google => 'assets/social_media/google.svg';
+
   /// File path: assets/social_media/profile-circle.svg
   String get profileCircle => 'assets/social_media/profile-circle.svg';
 
   /// List of all assets
-  List<dynamic> get values =>
-      [apple, appleSvg, facebookSvg, googleSvg, error404Outdoor, gmail, profileCircle];
+  List<dynamic> get values => [
+        applePng,
+        appleSvg,
+        error404Outdoor,
+        facebook,
+        gmail,
+        google,
+        profileCircle
+      ];
 }
 
 class Assets {

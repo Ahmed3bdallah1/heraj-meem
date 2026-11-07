@@ -8,6 +8,13 @@ abstract class ApiPath {
   static const userPreRegister = 'auth/register';
   static const vendorRegister = 'vendors/register';
   static const support = 'website/contacts';
+  static const supportTickets = 'support/tickets';
+  static String supportTicketDetails(String id) => 'support/tickets/$id';
+  static String supportTicketReply(String id) => 'support/tickets/$id/reply';
+  static const publicContact = 'settings/public/contact';
+  static const cmsPrivacy = 'cms/pages/privacy';
+  static const cmsTerms = 'cms/pages/terms';
+  static String cmsPage(String slug) => 'cms/pages/$slug';
   static const checkPhone = 'verify-phone';
   static const updateProfileImage = 'students/profile/picture/';
   static const updateProfile = 'auth/update-profile';

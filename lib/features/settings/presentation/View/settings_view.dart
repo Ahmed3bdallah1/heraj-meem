@@ -25,6 +25,7 @@ import '../../../profile/presentation/view/update_profile_view.dart';
 import 'help_support_screen.dart';
 import 'languages_screen.dart';
 import 'privacy_policy_screen.dart';
+import 'terms_screen.dart';
 import 'widgets/delete_account_bottom_sheet.dart';
 import 'widgets/setting_item_widget.dart';
 import '../../../auth/presentation/view/widgets/logout_confirmation_bottom_sheet.dart';
@@ -246,6 +247,12 @@ class _SettingsSectionContent extends ConsumerWidget {
             onTap: () => Get.to(() => const PrivacyPolicyScreen()),
             icon: Icons.privacy_tip_outlined,
             title: 'Privacy Policy'.tr,
+          ),
+          const _SettingsDivider(),
+          SettingsItem(
+            onTap: () => Get.to(() => const TermsScreen()),
+            icon: Icons.gavel_outlined,
+            title: 'Terms of Use'.tr,
           ),
         ],
       ),
@@ -522,6 +529,12 @@ class _SettingsSection extends ConsumerWidget {
               onTap: () => Get.to(() => const PrivacyPolicyScreen()),
               icon: Icons.privacy_tip_outlined,
               title: 'Privacy Policy'.tr,
+            ),
+            const _SettingsDivider(),
+            SettingsItem(
+              onTap: () => Get.to(() => const TermsScreen()),
+              icon: Icons.gavel_outlined,
+              title: 'Terms of Use'.tr,
             ),
           ],
         ),

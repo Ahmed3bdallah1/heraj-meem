@@ -49,6 +49,28 @@ class _AddAdPendingStep extends StatelessWidget {
                           textColor: AppColor.primary,
                           onPressed: !canAct || isPublishing ? null : onViewAd,
                         ),
+                        const Gap(16),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColor.primary.withValues(alpha: 0.07),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                                color: AppColor.primary.withValues(alpha: 0.3)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                'ad_pledge_text'.tr,
+                                style: AppFont.font14W600Black,
+                                textAlign: TextAlign.right,
+                                textDirection: TextDirection.rtl,
+                              ),
+                              const Gap(4),
+                            ],
+                          ),
+                        ),
                         const Gap(12),
                         CustomFilledButton(
                           text: 'Publish the ad'.tr,
