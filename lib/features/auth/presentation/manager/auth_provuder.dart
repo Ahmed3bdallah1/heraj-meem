@@ -16,6 +16,7 @@ import '../../domain/use_cases/register_user_use_case.dart';
 import '../../domain/use_cases/select_role_use_case.dart';
 import '../view/widgets/role_selection_bottom_sheet.dart';
 import '../../../onboarding/view/get_started_screen.dart';
+import '../../../../ui/shared_widgets/guest/guest_prompt.dart' show GuestReturnRoute;
 
 final authNotifierProvider =
     StateNotifierProvider.autoDispose<AuthNotifier, bool>((ref) {
@@ -201,6 +202,9 @@ class AuthNotifier extends StateNotifier<bool> {
           print('Error registering FCM token: $e');
         }
 
+        // A guest who signed up from the create-account dialog goes back to
+        // the screen they were on instead of being reset to Home.
+        if (GuestReturnRoute.returnIfPending()) return;
         return Get.offAll(() => const RootView());
       }
     } finally {
@@ -256,6 +260,7 @@ class AuthNotifier extends StateNotifier<bool> {
         print('Error registering FCM token: $e');
       }
 
+      if (GuestReturnRoute.returnIfPending()) return;
       return Get.offAll(() => const RootView());
     } finally {
       state = false;

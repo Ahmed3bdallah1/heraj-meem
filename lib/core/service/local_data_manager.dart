@@ -99,6 +99,10 @@ abstract class LocalDataManager {
   bool get canReviewShipment;
 
   Future<void> setSecondTime();
+
+  bool isGuestMode();
+
+  Future<void> setGuestMode(bool value);
 }
 
 abstract class GetStorageManager extends LocalDataManager {
@@ -194,7 +198,18 @@ class GetStorageManagerImpl extends GetStorageManager {
   }
 
   @override
+  bool isGuestMode() {
+    return getValue<bool>(LocalDataManagerKeys.guestMode) ?? false;
+  }
+
+  @override
+  Future<void> setGuestMode(bool value) {
+    return setValue(LocalDataManagerKeys.guestMode, value);
+  }
+
+  @override
   Future<void> setToken(String userToken) {
+    deleteValue(LocalDataManagerKeys.guestMode);
     return setValue(LocalDataManagerKeys.token, userToken);
   }
 

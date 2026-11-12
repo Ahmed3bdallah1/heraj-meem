@@ -14,6 +14,8 @@ import '../../../../core/enum/language.dart';
 import '../../../../main.dart';
 import '../../../../models/user_model.dart';
 import '../../../../ui/shared_widgets/custom_image_circle.dart';
+import '../../../../ui/shared_widgets/guest/guest_account_card.dart';
+import '../../../../ui/shared_widgets/guest/guest_prompt.dart';
 import '../../../auth/domain/use_cases/login_user_use_case.dart';
 import '../../../auth/presentation/view/login_page.dart';
 import '../../../ads/presentation/view/my_ads_screen.dart';
@@ -30,10 +32,6 @@ import 'widgets/delete_account_bottom_sheet.dart';
 import 'widgets/setting_item_widget.dart';
 import '../../../auth/presentation/view/widgets/logout_confirmation_bottom_sheet.dart';
 
-final _tokenProvider = Provider<bool>((ref) {
-  return dataManager.getToken() != null;
-});
-
 final _notificationsEnabledProvider = StateProvider<bool>((ref) {
   return dataManager.notificationEnabled();
 });
@@ -44,7 +42,7 @@ class SettingsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     responsiveInit(context);
-    final hasToken = ref.watch(_tokenProvider);
+    final hasToken = !ref.watch(isGuestProvider);
     final user = ref.watch(userProvider) ?? dataManager.getUser();
 
     return Scaffold(
@@ -104,11 +102,18 @@ class _SettingsAdaptiveView extends StatelessWidget {
 }
 
 // Helper widgets to extract content from sliver widgets
-class _MyProfileSectionContent extends StatelessWidget {
+class _MyProfileSectionContent extends ConsumerWidget {
   const _MyProfileSectionContent();
 
+  /// Guests see the rows locked; tapping one asks them to create an account.
+  static Future<void> _open(Widget Function() page) async {
+    if (!await requireAccount(GuestAction.account)) return;
+    Get.to(page);
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locked = ref.watch(isGuestProvider);
     return Container(
       decoration: BoxDecoration(
           color: Colors.white,
@@ -123,21 +128,24 @@ class _MyProfileSectionContent extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           SettingsItem(
-            onTap: () => Get.to(() => const UpdateProfileView()),
+            onTap: () => _open(() => const UpdateProfileView()),
             icon: Icons.person_outline,
             title: 'Personal Information'.tr,
+            locked: locked,
           ),
           const _SettingsDivider(),
           SettingsItem(
-            onTap: () => Get.to(() => const FavoritesListScreen()),
+            onTap: () => _open(() => const FavoritesListScreen()),
             icon: CupertinoIcons.heart,
             title: 'Favorites'.tr,
+            locked: locked,
           ),
           const _SettingsDivider(),
           SettingsItem(
-            onTap: () => Get.to(() => const MyAdsScreen()),
+            onTap: () => _open(() => const MyAdsScreen()),
             icon: Icons.campaign_outlined,
             title: 'My Ads'.tr,
+            locked: locked,
           ),
         ],
       ),
@@ -260,11 +268,12 @@ class _SettingsSectionContent extends ConsumerWidget {
   }
 }
 
-class _DeleteAccountSectionContent extends StatelessWidget {
+class _DeleteAccountSectionContent extends ConsumerWidget {
   const _DeleteAccountSectionContent();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isGuest = ref.watch(isGuestProvider);
     return Container(
       decoration: BoxDecoration(
           color: Colors.white,
@@ -277,12 +286,20 @@ class _DeleteAccountSectionContent extends StatelessWidget {
           ]),
       child: Column(
         children: [
-          SettingsItem(
-            onTap: () => _showLogoutConfirmation(context),
-            icon: Icons.logout,
-            color: AppColor.danger,
-            title: 'Log out'.tr,
-          ),
+          if (isGuest)
+            SettingsItem(
+              onTap: () => openLogin(),
+              icon: Icons.login_rounded,
+              color: AppColor.primary,
+              title: 'Login'.tr,
+            )
+          else
+            SettingsItem(
+              onTap: () => _showLogoutConfirmation(context),
+              icon: Icons.logout,
+              color: AppColor.danger,
+              title: 'Log out'.tr,
+            ),
         ],
       ),
     );
@@ -338,6 +355,7 @@ class _WelcomeHeader extends StatelessWidget {
       child: Column(
         children: [
           SizedBox(height: topPadding),
+          if (!hasToken) const GuestAccountCard(),
           if (hasToken && user != null)
             Row(
               children: [

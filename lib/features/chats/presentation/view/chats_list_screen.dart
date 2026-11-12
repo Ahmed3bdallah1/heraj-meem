@@ -14,6 +14,8 @@ import '../../domain/entities/participant_entity.dart';
 import '../managers/chats_provider.dart';
 import '../managers/chats_search_provider.dart';
 import 'chat_messages_screen.dart';
+import 'package:heraj_meem/ui/shared_widgets/guest/guest_empty_state.dart';
+import 'package:heraj_meem/core/service/auth_service.dart' show isGuestProvider;
 
 class ChatsListScreen extends ConsumerStatefulWidget {
   const ChatsListScreen({super.key});
@@ -35,6 +37,30 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Guests have no chats: don't call the API, show the sign-up empty state.
+    if (ref.watch(isGuestProvider)) {
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: Text('Chats'.tr, style: AppFont.font20W700Black),
+              ),
+              const Expanded(
+                child: GuestEmptyState(
+                  icon: Icons.chat_bubble_outline_rounded,
+                  titleKey: 'Your chats will appear here',
+                  messageKey:
+                      'Create an account to message sellers and keep your conversations in one place.',
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     final chatsAsync = ref.watch(fetchChatsProvider);
     final searchQuery = ref.watch(chatsSearchQueryProvider);
     final currentUser = getIt<LocalDataManager>().getUser();

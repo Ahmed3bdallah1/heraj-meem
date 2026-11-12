@@ -13,6 +13,8 @@ import 'package:heraj_meem/helper/riverpod.dart';
 import 'package:heraj_meem/ui/shared_widgets/custom_filled_button.dart';
 import 'package:heraj_meem/ui/shared_widgets/image_or_svg.dart';
 import 'package:heraj_meem/ui/shared_widgets/shimmer_effect.dart';
+import 'package:heraj_meem/ui/shared_widgets/guest/guest_empty_state.dart';
+import 'package:heraj_meem/core/service/auth_service.dart' show isGuestProvider;
 
 part 'widgets/my_ads/my_ad_tile.dart';
 
@@ -40,6 +42,15 @@ class _MyAdsScreenState extends ConsumerState<MyAdsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (ref.watch(isGuestProvider)) {
+      return GuestEmptyScaffold(
+        title: 'My Ads'.tr,
+        icon: Icons.campaign_outlined,
+        titleKey: 'Your ads will appear here',
+        messageKey:
+            'Posting is free. Create an account so buyers can reach you and you can manage your ads.',
+      );
+    }
     final ads = ref.watch(fetchMyAdsProvider);
     final bottom = MediaQuery.of(context).padding.bottom;
     return Scaffold(

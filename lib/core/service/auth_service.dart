@@ -33,6 +33,13 @@ final canSubmitOrder = Provider.autoDispose<bool>((ref) {
       ref.watch(isNeedToCompleteProfile) == false;
 });
 
+/// True when nobody is signed in (browsing as a guest).
+/// Reactive: flips to false as soon as [userProvider] is filled after login.
+final isGuestProvider = Provider<bool>((ref) {
+  final user = ref.watch(userProvider);
+  return user == null && dataManager.getToken() == null;
+});
+
 final userIdProvider = Provider<String?>((ref) {
   return ref.watch(userProvider)?.id;
 });

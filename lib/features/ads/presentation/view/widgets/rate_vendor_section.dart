@@ -8,6 +8,7 @@ import 'package:heraj_meem/main.dart';
 import 'package:heraj_meem/ui/shared_widgets/custom_filled_button.dart';
 import 'package:heraj_meem/ui/ui.dart';
 import 'package:reactive_forms/reactive_forms.dart';
+import 'package:heraj_meem/ui/shared_widgets/guest/guest_prompt.dart';
 
 class RateVendorSection extends StatefulWidget {
   const RateVendorSection({
@@ -53,6 +54,9 @@ class _RateVendorSectionState extends State<RateVendorSection> {
     }
     final sellerId = widget.revieweeId;
     if (sellerId.isEmpty) return;
+    // Guests keep their chosen stars; after signing up the rating is sent.
+    if (!await requireAccount(GuestAction.rate)) return;
+    if (!mounted) return;
     submitting.value = true;
     final result = await getIt<RateVendorUseCase>().call(
       RateVendorRequest(

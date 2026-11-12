@@ -8,6 +8,8 @@ import 'package:heraj_meem/helper/riverpod.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../config/app_font.dart';
 import '../managers/favorites.dart';
+import 'package:heraj_meem/ui/shared_widgets/guest/guest_empty_state.dart';
+import 'package:heraj_meem/core/service/auth_service.dart' show isGuestProvider;
 
 class FavoritesListScreen extends ConsumerStatefulWidget {
   const FavoritesListScreen({super.key});
@@ -40,6 +42,15 @@ class _FavoritesListScreenState extends ConsumerState<FavoritesListScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (ref.watch(isGuestProvider)) {
+      return GuestEmptyScaffold(
+        title: 'Favorites'.tr,
+        icon: Icons.favorite_border_rounded,
+        titleKey: 'Your favorites will appear here',
+        messageKey:
+            'Keep the ads you like in Favorites and find them again on any device.',
+      );
+    }
     return Scaffold(
       body: CustomScrollView(
         controller: _scrollController,

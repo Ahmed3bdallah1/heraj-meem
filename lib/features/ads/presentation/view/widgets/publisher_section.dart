@@ -9,6 +9,8 @@ import 'package:heraj_meem/features/ads/presentation/view/public_profile_screen.
 import 'package:heraj_meem/helper/riverpod.dart';
 import 'package:heraj_meem/ui/shared_widgets/image_or_svg.dart';
 import 'package:heraj_meem/ui/shared_widgets/loading_widget.dart';
+import 'package:heraj_meem/ui/shared_widgets/guest/guest_prompt.dart';
+import 'package:heraj_meem/core/service/auth_service.dart' show isGuestProvider;
 
 class PublisherSection extends ConsumerWidget {
   const PublisherSection({super.key, required this.product});
@@ -17,6 +19,7 @@ class PublisherSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(isGuestProvider); // rebuild (show the phone) after sign-in
     final sellerId = product.sellerId?.id ?? '';
     if (sellerId.isEmpty) return const SizedBox.shrink();
 
@@ -248,7 +251,8 @@ class _Details extends StatelessWidget {
             ),
           ),
         ],
-        if (phone.trim().isNotEmpty) ...[
+        // Sellers' numbers are only shown to signed-in users.
+        if (phone.trim().isNotEmpty && !isGuest) ...[
           const Gap(4),
           Text(
             phone.trim(),

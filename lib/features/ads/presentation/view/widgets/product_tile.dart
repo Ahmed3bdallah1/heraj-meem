@@ -18,6 +18,7 @@ import '../../../../../ui/shared_widgets/image_or_svg.dart';
 import '../../../../../ui/shared_widgets/price_widget.dart';
 import '../../../../../ui/ui.dart';
 import '../../../data/models/product_model.dart';
+import 'package:heraj_meem/ui/shared_widgets/guest/guest_prompt.dart';
 
 // Helper Extensions
 extension ProductTileHelpers on ProductModel {
@@ -562,6 +563,9 @@ class VendorProductTile extends ConsumerWidget {
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () async {
+                            if (!await requireAccount(GuestAction.message)) {
+                              return;
+                            }
                             final currentUser =
                                 getIt<LocalDataManager>().getUser();
                             if (product.sellerId == null) {

@@ -28,6 +28,7 @@ import '../../../chats/domain/entities/chat_entity.dart';
 import '../../../chats/domain/use_case/send_message_use_case.dart';
 import '../../../chats/presentation/view/chat_messages_screen.dart';
 import '../../../chats/presentation/managers/chats_provider.dart';
+import 'package:heraj_meem/ui/shared_widgets/guest/guest_prompt.dart';
 
 class AdDetailsScreen extends ConsumerWidget {
   final String productId;
@@ -106,6 +107,7 @@ class AdDetailsScreen extends ConsumerWidget {
                   size: 20,
                 ),
                 onPressed: () async {
+                  if (!await requireAccount(GuestAction.message)) return;
                   final currentUser = getIt<LocalDataManager>().getUser();
                   if (currentUser == null || product.sellerId == null) {
                     UIHelper.showGlobalSnackBar(
