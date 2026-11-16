@@ -1,55 +1,68 @@
-// import 'package:app_links/app_links.dart';
-// import 'package:get/get.dart';
-//
-// class DeepLinkService {
-//   static final AppLinks _appLinks = AppLinks();
-//
-//   static Stream<String?> get deepLinksStream =>
-//       _appLinks.uriLinkStream.map((uri) => uri.toString());
-//
-//   static Future<String?> getInitialLink() async {
-//     try {
-//       final Uri? initialUri = await _appLinks.getInitialLink();
-//       return initialUri?.toString();
-//     } catch (e) {
-//       print('Error getting initial link: $e');
-//       return null;
-//     }
-//   }
-//
-//   static Map<String, dynamic> parseDeepLink(String url) {
-//     final Uri uri = Uri.parse(url);
-//     final Map<String, dynamic> params = {};
-//
-//     // Extract path segments
-//     final pathSegments = uri.pathSegments;
-//     if (pathSegments.isNotEmpty) {
-//       if (uri.path.contains('/cars/') && pathSegments.length > 1) {
-//         params['carId'] = pathSegments[1];
-//       }
-//     }
-//
-//     uri.queryParameters.forEach((key, value) {
-//       params[key] = value;
-//     });
-//
-//     return params;
-//   }
-//
-//   static void handleDeepLink(String url) {
-//     final params = parseDeepLink(url);
-//
-//     if (url.contains('/cars/')) {
-//       final carId = params['carId'];
-//       if (carId != null) {
-//         Get.toNamed('/car', arguments: {'carId': carId});
-//       }
-//     } else if (url.contains('mycar://open/car')) {
-//       final carId = params['id'];
-//       if (carId != null) {
-//         Get.toNamed('/car', arguments: {'carId': carId});
-//       }
-//     }
-//     // Add more deep link patterns as needed
-//   }
-// }
+import 'package:app_links/app_links.dart';
+import 'package:flutter/foundation.dart';
+import 'package:get/get.dart';
+import 'package:heraj_meem/config/api_path.dart';
+import 'package:heraj_meem/features/ads/presentation/view/ad_details_screen.dart';
+
+/// Opens `herajmeem://ad/<id>` links (the format produced by [adShareLink]).
+/// No backend is involved: the ad id travels inside the link itself.
+class DeepLinkService {
+  DeepLinkService._();
+
+  static const scheme = 'herajmeem';
+  static const adHost = 'ad';
+
+  static final AppLinks _appLinks = AppLinks();
+  static String? _pendingAdId;
+  static bool _appReady = false;
+  static bool _started = false;
+
+  static String adShareLink(String adId) => Uri(
+        scheme: scheme,
+        host: adHost,
+        pathSegments: [adId],
+        queryParameters: {'base_url': ApiPath.serverUrl},
+      ).toString();
+
+  static String? parseAdId(Uri? uri) {
+    if (uri == null || uri.scheme != scheme || uri.host != adHost) return null;
+    final segments = uri.pathSegments.where((s) => s.isNotEmpty);
+    return segments.isEmpty ? null : segments.first;
+  }
+
+  static Future<void> init() async {
+    if (_started) return;
+    _started = true;
+    try {
+      _pendingAdId = parseAdId(await _appLinks.getInitialLink());
+    } catch (e) {
+      if (kDebugMode) print('DeepLinkService initial link error: $e');
+    }
+    _appLinks.uriLinkStream.listen(
+      (uri) {
+        final id = parseAdId(uri);
+        if (id == null) return;
+        if (_appReady) {
+          _open(id);
+        } else {
+          _pendingAdId = id;
+        }
+      },
+      onError: (Object e) {
+        if (kDebugMode) print('DeepLinkService stream error: $e');
+      },
+    );
+  }
+
+  /// Call once the first real screen (after splash) is on screen.
+  static void markAppReady() {
+    _appReady = true;
+    final id = _pendingAdId;
+    _pendingAdId = null;
+    if (id != null) _open(id);
+  }
+
+  static void _open(String adId) {
+    Get.to(() => AdDetailsScreen(productId: adId));
+  }
+}
