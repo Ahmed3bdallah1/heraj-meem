@@ -1,3 +1,4 @@
+import 'package:heraj_meem/core/service/deep_linking_service/deep_linking_service.dart';
 import 'package:heraj_meem/features/offline/no_wifi.dart';
 import 'package:heraj_meem/main.dart';
 import 'package:heraj_meem/helper/riverpod.dart';
@@ -160,6 +161,7 @@ class _SplashViewState extends ConsumerState<SplashView>
     switch (route) {
       case SplashNavigate.home:
         Get.offAll(() => const RootView());
+        DeepLinkService.markAppReady();
         break;
       case SplashNavigate.getStarted:
         Get.offAll(() => const GetStartedScreen());

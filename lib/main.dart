@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:heraj_meem/config/app_theme.dart';
+import 'package:heraj_meem/core/service/deep_linking_service/deep_linking_service.dart';
 import 'package:heraj_meem/core/service/local_data_manager.dart';
 import 'package:heraj_meem/setup_services.dart';
 import 'package:heraj_meem/ui/ui.dart';
@@ -45,6 +46,7 @@ void main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await setupLocator();
+  await DeepLinkService.init();
   if (dataManager.notificationEnabled() == true) {
     await setupNotification();
   }
