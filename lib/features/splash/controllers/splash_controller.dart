@@ -22,6 +22,8 @@ final splashNavigateProvider = Provider.autoDispose<SplashNavigate>((ref) {
   SplashNavigate splashNavigate = SplashNavigate.home;
   if (dataManager.getToken() != null) {
     splashNavigate = SplashNavigate.home;
+  } else if (dataManager.isGuestMode()) {
+    splashNavigate = SplashNavigate.home;
   } else if (dataManager.isFirstTime) {
     // splashNavigate = SplashNavigate.boarding;
     splashNavigate = SplashNavigate.boarding;
@@ -70,7 +72,8 @@ final splashProvider = FutureProvider.autoDispose<SplashNavigate>((ref) async {
   if (!hasUser) await Future.delayed(const Duration(seconds: 2));
   final res = ref.read(splashNavigateProvider);
   if (res == SplashNavigate.home) {
-    if (dataManager.getFingerprintEnabled() == true) {
+    if (dataManager.getToken() != null &&
+        dataManager.getFingerprintEnabled() == true) {
       return SplashNavigate.login;
     } else {
       return SplashNavigate.home;

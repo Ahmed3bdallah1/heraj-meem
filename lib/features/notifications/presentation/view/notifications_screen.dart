@@ -16,6 +16,8 @@ import '../../../ads/presentation/view/widgets/sell_all_products/animated_backgr
 import '../../domain/use_case/mark_all_as_read_use_case.dart';
 import '../managers/fetch_notificatons_provider.dart';
 import '../managers/notifications_filter.dart';
+import 'package:heraj_meem/ui/shared_widgets/guest/guest_empty_state.dart';
+import 'package:heraj_meem/core/service/auth_service.dart' show isGuestProvider;
 
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
@@ -51,7 +53,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> with 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_hasMarkedAllAsRead) {
+    if (!_hasMarkedAllAsRead && !ref.read(isGuestProvider)) {
       _markAllAsRead();
     }
   }
@@ -79,6 +81,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> with 
 
   @override
   Widget build(BuildContext context) {
+    if (ref.watch(isGuestProvider)) {
+      return GuestEmptyScaffold(
+        title: 'Notifications'.tr,
+        icon: Icons.notifications_none_rounded,
+        titleKey: 'Sign up to get notifications',
+        messageKey: 'Get alerts for new messages and updates on your ads.',
+      );
+    }
     return Scaffold(
       body: CustomScrollView(
         slivers: [

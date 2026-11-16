@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import '../../config/app_color.dart';
 import '../../gen/assets.gen.dart';
 import '../../helper/responsive.dart';
-import 'image_or_svg.dart';
 
 class LogoWidget extends StatelessWidget {
   const LogoWidget({

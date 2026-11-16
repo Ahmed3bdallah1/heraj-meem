@@ -14,6 +14,7 @@ class SettingsItem extends StatelessWidget {
     this.finalItem = false,
     this.trailing,
     this.showArrow = true,
+    this.locked = false,
   });
 
   final String title;
@@ -24,13 +25,16 @@ class SettingsItem extends StatelessWidget {
   final Widget? trailing;
   final bool showArrow;
 
+  /// Guest mode: greys the row out and shows a lock instead of the arrow.
+  final bool locked;
+
   @override
   Widget build(BuildContext context) {
     final horizontalPadding = 12;
     final itemHeight = 50;
     final iconSize = 22.0;
     final gapWidth = 20;
-    final iconColor = color ?? AppColor.black;
+    final iconColor = locked ? AppColor.grey2 : color ?? AppColor.black;
     final arrowColor = color == AppColor.danger ? AppColor.danger : AppColor.grey2;
 
     return Material(
@@ -43,7 +47,9 @@ class SettingsItem extends StatelessWidget {
           height: itemHeight.toDouble(),
           child: Row(
             children: [
-              Container(
+              Opacity(
+                opacity: locked ? 0.55 : 1,
+                child: Container(
                 height: iconSize * 1.5,
                 width: iconSize * 1.5,
                 decoration: BoxDecoration(
@@ -56,12 +62,17 @@ class SettingsItem extends StatelessWidget {
                   size: iconSize,
                 ),
               ),
+              ),
               Gap(gapWidth.toDouble()),
               Expanded(
                 child: Text(
                   title,
                   style: AppFont.font14W700Black.copyWith(
-                    color: color == AppColor.danger ? AppColor.danger : color,
+                    color: locked
+                        ? AppColor.grey2
+                        : color == AppColor.danger
+                            ? AppColor.danger
+                            : color,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -71,7 +82,13 @@ class SettingsItem extends StatelessWidget {
                 const Gap(8),
                 trailing!,
               ],
-              if (showArrow && trailing == null)
+              if (locked)
+                Icon(
+                  Icons.lock_outline_rounded,
+                  size: 18,
+                  color: AppColor.grey2,
+                )
+              else if (showArrow && trailing == null)
                 Icon(
                   Icons.arrow_forward_ios,
                   size: 16,

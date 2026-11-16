@@ -52,8 +52,10 @@ class GetStartedScreen extends ConsumerWidget {
                 ),
                 SafeArea(
                   child: Center(
-                    child: Image.asset(Assets.base.logoWhite.path,height: 100,)
-                  ),
+                      child: Image.asset(
+                    Assets.base.logoWhite.path,
+                    height: 300,
+                  )),
                 ),
               ],
             ),
@@ -99,7 +101,8 @@ class GetStartedScreen extends ConsumerWidget {
                     textSize: 16,
                     color: AppColor.primary,
                     fontColor: Colors.white,
-                    onPressed: () => _continueWithLanguage(ref, Language.english),
+                    onPressed: () =>
+                        _continueWithLanguage(ref, Language.english),
                   ),
                   const Gap(16),
                   CustomFilledButton(
@@ -107,7 +110,8 @@ class GetStartedScreen extends ConsumerWidget {
                     textSize: 16,
                     color: AppColor.primary,
                     fontColor: Colors.white,
-                    onPressed: () => _continueWithLanguage(ref, Language.arabic),
+                    onPressed: () =>
+                        _continueWithLanguage(ref, Language.arabic),
                   ),
                 ],
               ),

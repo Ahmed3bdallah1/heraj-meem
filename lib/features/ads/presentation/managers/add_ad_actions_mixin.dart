@@ -116,6 +116,25 @@ mixin AddAdActionsMixin on ConsumerState<AddAdScreen> {
     if (step == 2) await submitAd();
   }
 
+  /// True when the selected category (or any of its parents) is
+  /// "Creative Families" (الأسر المنتجة), which is exempt from the 1% pledge.
+  bool get isCreativeFamiliesAd {
+    final selected = selectedCategory.value;
+    final chain = [...categoryTrail.value, if (selected != null) selected];
+    return chain.any(_isCreativeFamiliesCategory);
+  }
+
+  bool _isCreativeFamiliesCategory(BahoCategory category) {
+    final nameAr = category.nameAr;
+    final nameEn = category.nameEn.toLowerCase();
+    final slug = category.slug.toLowerCase();
+    return nameAr.contains('أسر منتجة') ||
+        nameAr.contains('الأسر المنتجة') ||
+        nameAr.contains('الاسر المنتجة') ||
+        nameEn.contains('famil') ||
+        slug.contains('famil');
+  }
+
   void _next() {
     final step = ref.read(addAdStepIndexProvider);
     ref.read(addAdStepIndexProvider.notifier).state = step + 1;
@@ -247,7 +266,8 @@ mixin AddAdActionsMixin on ConsumerState<AddAdScreen> {
     final title = form.control('title').value?.toString().trim() ?? '';
     final description =
         form.control('description').value?.toString().trim() ?? '';
-    final price = num.tryParse(form.control('price').value?.toString().trim() ?? '');
+    final price =
+        num.tryParse(form.control('price').value?.toString().trim() ?? '');
     if (title.isEmpty) {
       _snack('Please enter product title'.tr, AppColor.danger);
       return;

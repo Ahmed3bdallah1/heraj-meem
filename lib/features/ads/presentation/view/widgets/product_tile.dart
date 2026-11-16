@@ -2,12 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
-import 'package:heraj_meem/core/service/local_data_manager.dart';
-import 'package:heraj_meem/features/chats/domain/entities/chat_entity.dart';
-import 'package:heraj_meem/features/chats/domain/use_case/create_chat_use_case.dart';
-import 'package:heraj_meem/features/chats/domain/use_case/send_message_use_case.dart';
-import 'package:heraj_meem/features/chats/presentation/managers/chats_provider.dart';
-import 'package:heraj_meem/features/chats/presentation/view/chat_messages_screen.dart';
 import 'package:heraj_meem/features/favorites/presentation/managers/favorites.dart';
 import 'package:heraj_meem/features/favorites/presentation/view/widgets/favorite_button.dart';
 import 'package:heraj_meem/features/ads/presentation/view/ad_details_screen.dart';
@@ -16,7 +10,6 @@ import '../../../../../config/app_font.dart';
 import '../../../../../core/service/localization_service/localization_service.dart';
 import '../../../../../ui/shared_widgets/image_or_svg.dart';
 import '../../../../../ui/shared_widgets/price_widget.dart';
-import '../../../../../ui/ui.dart';
 import '../../../data/models/product_model.dart';
 
 // Helper Extensions
@@ -510,169 +503,6 @@ class VendorProductTile extends ConsumerWidget {
                         ),
                       ],
                     ),
-                  const Gap(8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () {
-                            final phone = product.sellerPhone;
-                            if (phone != null && phone.isNotEmpty) {
-                              UIHelper.phoneCall(phone);
-                            } else {
-                              UIHelper.showGlobalSnackBar(
-                                text: 'Phone number not available'.tr,
-                                color: AppColor.danger,
-                              );
-                            }
-                          },
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColor.primary,
-                            side: BorderSide(color: AppColor.primary),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 6,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.phone_outlined,
-                                size: 14,
-                                color: AppColor.primary,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Call'.tr,
-                                style: AppFont.font10w400Black.copyWith(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColor.primary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () async {
-                            final currentUser =
-                                getIt<LocalDataManager>().getUser();
-                            if (product.sellerId == null) {
-                              UIHelper.showGlobalSnackBar(
-                                text: 'Unable to start chat'.tr,
-                                color: Colors.red,
-                              );
-                              return;
-                            }
-
-                            try {
-                              final currentUserId = currentUser?.id.toString();
-                              final vendorId = product.sellerId?.toString();
-                              final useCase = getIt<SendMessageUseCase>();
-
-                              ChatEntity? existingChat;
-                              try {
-                                final chats =
-                                    await ref.read(fetchChatsProvider.future);
-                                for (final chat in chats) {
-                                  final hasVendor = chat.participants.any(
-                                    (participant) =>
-                                        participant.userId?.id == vendorId,
-                                  );
-                                  final hasCurrentUser = chat.participants.any(
-                                    (participant) =>
-                                        participant.userId?.id == currentUserId,
-                                  );
-
-                                  if (hasVendor && hasCurrentUser) {
-                                    existingChat = chat;
-                                    break;
-                                  }
-                                }
-                              } catch (e) {
-                                existingChat = null;
-                              }
-
-                              if (existingChat != null) {
-                                await useCase.call({
-                                  'chatId': existingChat.id,
-                                  'content':
-                                      "I'm interested in this product: ${product.name}",
-                                  "productId": product.id,
-                                });
-                                Get.to(() => ChatMessagesScreen(
-                                    chatId: existingChat!.id));
-                              } else {
-                                final createChatUseCase =
-                                    getIt<CreateChatUseCase>();
-                                final result = await createChatUseCase.call({
-                                  'userId': currentUserId,
-                                  'participantId': vendorId,
-                                  'productId': product.id,
-                                });
-
-                                result.fold(
-                                  (failure) {
-                                    UIHelper.showGlobalSnackBar(
-                                      text: 'Failed to create chat'.tr,
-                                      color: Colors.red,
-                                    );
-                                  },
-                                  (chat) {
-                                    Get.to(() => ChatMessagesScreen(
-                                          chatId: chat.id,
-                                          isNewChat: true,
-                                        ));
-                                  },
-                                );
-                              }
-                            } catch (e) {
-                              UIHelper.showGlobalSnackBar(
-                                text: 'Error: ${e.toString()}'.tr,
-                                color: Colors.red,
-                              );
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColor.primary,
-                            foregroundColor: AppColor.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 6,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.chat_bubble_outline,
-                                size: 14,
-                                color: AppColor.white,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Chat'.tr,
-                                style: AppFont.font10w400White.copyWith(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                 ],
               ),
             ),
