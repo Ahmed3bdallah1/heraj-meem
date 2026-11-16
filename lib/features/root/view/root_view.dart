@@ -17,6 +17,7 @@ import '../../../../helper/responsive.dart';
 import '../../../../packages/flutter_close_app.dart';
 import '../../categories/presentation/view/all_categories_screen.dart';
 import '../controller/root_controller.dart';
+import '../../../ui/shared_widgets/guest/guest_prompt.dart';
 
 final hideNavBarProvider = StateProvider.autoDispose<bool>((ref) {
   return false;
@@ -110,7 +111,11 @@ class _RootViewState extends ConsumerState<RootView> {
               bottom: MediaQuery.of(context).padding.bottom + 25,
               left: MediaQuery.of(context).size.width / 2 - 35,
               child: GestureDetector(
-                onTap: () => Get.to(() => const AddAdScreen()),
+                onTap: () async {
+                  if (await requireAccount(GuestAction.postAd)) {
+                    Get.to(() => const AddAdScreen());
+                  }
+                },
                 child: Container(
                   width: 60,
                   height: 60,

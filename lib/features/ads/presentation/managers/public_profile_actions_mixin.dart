@@ -13,6 +13,7 @@ import 'package:heraj_meem/features/chats/presentation/managers/chats_provider.d
 import 'package:heraj_meem/features/chats/presentation/view/chat_messages_screen.dart';
 import 'package:heraj_meem/main.dart';
 import 'package:heraj_meem/ui/ui.dart';
+import 'package:heraj_meem/ui/shared_widgets/guest/guest_prompt.dart';
 
 mixin PublicProfileActionsMixin on ConsumerState<PublicProfileScreen> {
   final chatting = ValueNotifier<bool>(false);
@@ -53,6 +54,7 @@ mixin PublicProfileActionsMixin on ConsumerState<PublicProfileScreen> {
 
   Future<void> chatPublisher(PublicProfileModel profile) async {
     if (chatting.value) return;
+    if (!await requireAccount(GuestAction.message)) return;
     final currentUser = getIt<LocalDataManager>().getUser();
     final vendorId = profile.id.isNotEmpty ? profile.id : widget.userId;
     if (currentUser == null || vendorId.isEmpty) {

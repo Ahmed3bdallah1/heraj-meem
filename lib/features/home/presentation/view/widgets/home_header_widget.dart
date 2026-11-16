@@ -10,6 +10,8 @@ import 'package:heraj_meem/features/favorites/presentation/view/favorites_list_s
 import 'package:heraj_meem/features/notifications/presentation/managers/fetch_notificatons_provider.dart';
 import 'package:heraj_meem/features/notifications/presentation/view/notifications_screen.dart';
 import 'location_bottom_sheet.dart';
+import '../../../../../core/service/auth_service.dart' show isGuestProvider;
+import '../../../../../ui/shared_widgets/guest/guest_prompt.dart';
 import '../../../../../config/app_font.dart';
 import '../../../../../ui/shared_widgets/loading_widget.dart';
 import '../../../../search/presentation/view/baho_search_screen.dart';
@@ -28,6 +30,7 @@ class HomeHeaderWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final place = ref.watch(bahoPlaceProvider);
+    final isGuest = ref.watch(isGuestProvider);
 
     return Container(
       color: Colors.white,
@@ -84,7 +87,22 @@ class HomeHeaderWidget extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    if (isHome) ...[
+                    if (isGuest) ...[
+                      const _GuestSignInChip(),
+                      IconButton(
+                        icon: Icon(
+                          CupertinoIcons.bell,
+                          color: AppColor.black,
+                          size: 20,
+                        ),
+                        onPressed: () async {
+                          if (await requireAccount(GuestAction.notifications)) {
+                            Get.to(() => const NotificationsScreen());
+                          }
+                        },
+                      ),
+                    ],
+                    if (isHome && !isGuest) ...[
                       if (!(ref.watch(favoritesProvider).valueOrNull?.isEmpty ??
                           true)) ...[
                         Stack(
@@ -136,6 +154,7 @@ class HomeHeaderWidget extends ConsumerWidget {
                           }
                         },
                       ),
+                    if (!isGuest)
                     ref.watch(unreadNotificationCountProvider).when(
                           data: (unreadCount) {
                             return Stack(
@@ -338,6 +357,40 @@ class HomeHeaderWidget extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Small "Sign in" shortcut shown to guests in the Home header.
+class _GuestSignInChip extends StatelessWidget {
+  const _GuestSignInChip();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 8, end: 2),
+      child: Material(
+        color: AppColor.primary,
+        borderRadius: BorderRadius.circular(15),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(15),
+          onTap: () => openLogin(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.login_rounded, size: 15, color: Colors.white),
+                const Gap(4),
+                Text(
+                  'Sign in'.tr,
+                  style: AppFont.font12W600White,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

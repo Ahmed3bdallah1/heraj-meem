@@ -118,6 +118,7 @@ class _AddAdScreenState extends ConsumerState<AddAdScreen>
                   _AddAdPendingStep(
                     createdAdId: createdAdId,
                     publishing: publishing,
+                    hidePledge: isCreativeFamiliesAd,
                     onViewAd: viewCreatedAd,
                     onPublish: publishCreatedAd,
                   ),

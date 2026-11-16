@@ -16,4 +16,5 @@ abstract class LocalDataManagerKeys {
   static const String autoDownloadPdf = "autoDownloadPdf";
   static const String qr = "qr";
   static const String isVendorFlow = "is_vendor_flow";
+  static const String guestMode = "guest_mode";
 }

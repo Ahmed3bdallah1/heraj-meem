@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../../../config/app_color.dart';
 import '../../../../../main.dart';
 import '../../../../../ui/ui.dart';
+import '../../../../../ui/shared_widgets/guest/guest_prompt.dart';
 import '../../../../favorites/domain/use_case/favorites_use_case.dart';
 import '../../../../favorites/presentation/managers/favorites.dart';
 import '../../../../ads/data/models/product_model.dart';
@@ -31,6 +32,7 @@ class FavoriteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () async {
+        if (!await requireAccount(GuestAction.save)) return;
         final res = await getIt<AddOrDeleteFavoritesUseCase>().call(
           product.id.toString(),
         );

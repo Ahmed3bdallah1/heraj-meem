@@ -24,6 +24,7 @@ import '../manager/auth_provuder.dart';
 import '../view/widgets/country_code_button.dart';
 import '../view/widgets/otp_bottom_sheet.dart';
 import 'otp_register_page.dart';
+import '../../../../ui/shared_widgets/guest/guest_prompt.dart' show startGuestMode;
 
 final securePasswordProvider =
     StateProvider.family.autoDispose<bool, dynamic>((ref, _) => true);
@@ -126,6 +127,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ],
             ),
           ),
+          if (Navigator.canPop(context))
+            PositionedDirectional(
+              top: MediaQuery.of(context).padding.top + 8,
+              start: 8,
+              child: IconButton(
+                onPressed: () => Get.back(),
+                icon: const BackButtonIcon(),
+                color: Colors.white,
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              ),
+            ),
           Positioned(
             bottom: -height * (ref.watch(isUserProvider) ? .21 : .18),
             left: -width * .25,
@@ -396,6 +408,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         ),
                       ],
                     ),
+                    // Guests who opened login from inside the app already
+                    // browse as guests, so only offer it on the entry screen.
+                    if (!Navigator.canPop(context)) ...[
+                      const Gap(16),
+                      const _ContinueAsGuestButton(),
+                    ],
                     if (dataManager.getFingerprintEnabled() &&
                         ref.watch(userProvider)?.id != null) ...[
                       const Gap(24),
@@ -474,6 +492,53 @@ class _SocialCircle extends StatelessWidget {
         ),
         child: child,
       ),
+    );
+  }
+}
+
+class _ContinueAsGuestButton extends StatelessWidget {
+  const _ContinueAsGuestButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Material(
+          color: AppColor.primary.withAlpha(Get.isDarkMode ? 50 : 26),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(25),
+            side: BorderSide(color: AppColor.primary.withAlpha(120), width: 1.5),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(25),
+            onTap: () async {
+              await startGuestMode();
+              Get.offAll(() => const RootView());
+            },
+            child: SizedBox(
+              height: 46,
+              width: double.infinity,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.visibility_outlined,
+                      size: 20, color: AppColor.primary),
+                  const Gap(8),
+                  Text(
+                    'Continue as guest'.tr,
+                    style: AppFont.font14W600Primary.copyWith(fontSize: 15),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const Gap(6),
+        Text(
+          'Browse ads without an account'.tr,
+          style: AppFont.font12w500Grey2,
+        ),
+      ],
     );
   }
 }
