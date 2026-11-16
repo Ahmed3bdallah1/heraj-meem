@@ -3,6 +3,7 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
+import 'package:heraj_meem/core/service/share_service.dart';
 import 'package:heraj_meem/features/favorites/presentation/managers/favorites.dart';
 import 'package:heraj_meem/config/app_font.dart';
 import 'package:heraj_meem/features/favorites/presentation/view/widgets/favorite_button.dart';
@@ -173,13 +174,16 @@ class _ProductImageCarouselState extends ConsumerState<ProductImageCarousel> {
                   bottom: 15,
                   child: Row(
                     children: [
-                      ContainerButton(
-                        radius: 20,
-                        size: 30,
-                        color: Colors.white,
-                        icon: Icons.share,
-                        iconColor: AppColor.black,
-                        onTap: () {},
+                      Builder(
+                        builder: (shareContext) => ContainerButton(
+                          radius: 20,
+                          size: 30,
+                          color: Colors.white,
+                          icon: Icons.share,
+                          iconColor: AppColor.black,
+                          onTap: () => ShareService.shareAd(
+                              widget.productModel, shareContext),
+                        ),
                       ),
                       const Gap(8),
                       CircleAvatar(

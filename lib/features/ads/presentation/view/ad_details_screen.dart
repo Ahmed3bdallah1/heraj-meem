@@ -7,6 +7,7 @@ import 'package:heraj_meem/features/ads/data/models/product_details_model.dart';
 import 'package:heraj_meem/features/ads/data/models/product_model.dart';
 import 'package:heraj_meem/features/ads/presentation/managers/ad_contacted_provider.dart';
 import 'package:heraj_meem/features/ads/presentation/managers/products_managers.dart';
+import 'package:heraj_meem/features/ads/presentation/managers/public_profile_provider.dart';
 import 'package:heraj_meem/features/ads/presentation/managers/publish_ad_flow.dart';
 import 'package:heraj_meem/features/ads/presentation/view/add_ad_screen.dart';
 import 'package:heraj_meem/features/ads/presentation/view/widgets/publisher_section.dart';
@@ -44,7 +45,12 @@ class AdDetailsScreen extends ConsumerWidget {
 
   Widget _buildBottomBar(
       BuildContext context, WidgetRef ref, ProductDetailsModel product) {
-
+    final sellerUserId = product.sellerId?.id ?? '';
+    // Phone comes from the seller endpoint (users/<id>), not the ad object.
+    final sellerPhone = sellerUserId.isEmpty
+        ? ''
+        : (ref.watch(publicProfileProvider(sellerUserId)).valueOrNull?.phone ??
+            '');
     return Container(
         padding: const EdgeInsets.all(12)
             .copyWith(bottom: MediaQuery.of(context).padding.bottom),
@@ -62,137 +68,144 @@ class AdDetailsScreen extends ConsumerWidget {
         child: _isMyAd(product)
             ? _ownerActions(context, ref, product)
             : Row(
-          children: [
-            Expanded(
-              child: CustomOutlinedButton(
-                text: 'Call'.tr,
-                color: AppColor.primary,
-                textColor: AppColor.primary,
-                radius: 12,
-                widget: Icon(
-                  Icons.phone_outlined,
-                  color: AppColor.primary,
-                  size: 20,
-                ),
-                onPressed: () {
-                  final phone = product.sellerPhone ?? product.sellerId?.phone;
-                  if (phone != null && phone.isNotEmpty) {
-                    final countryCode = product.sellerId?.countryCode ?? '+966';
-                    final fullPhone =
-                        phone.startsWith('+') || phone.startsWith('00')
-                            ? phone
-                            : phone.startsWith('0')
-                                ? '$countryCode${phone.substring(1)}'
-                                : '$countryCode$phone';
-                    UIHelper.phoneCall(fullPhone);
-                    _markContacted(ref, product.id);
-                  } else {
-                    UIHelper.showGlobalSnackBar(
-                      text: 'Phone number not available'.tr,
-                      color: AppColor.danger,
-                    );
-                  }
-                },
-              ),
-            ),
-            const Gap(6),
-            Expanded(
-              child: CustomFilledButton(
-                text: 'Chat'.tr,
-                color: AppColor.primary,
-                radius: 12,
-                widget: Icon(
-                  Icons.chat_bubble_outline,
-                  color: Colors.white,
-                  size: 20,
-                ),
-                onPressed: () async {
-                  if (!await requireAccount(GuestAction.message)) return;
-                  final currentUser = getIt<LocalDataManager>().getUser();
-                  if (currentUser == null || product.sellerId == null) {
-                    UIHelper.showGlobalSnackBar(
-                      text: 'Unable to start chat'.tr,
-                      color: Colors.red,
-                    );
-                    return;
-                  }
-
-                  try {
-                    final currentUserId = currentUser.id.toString();
-                    final vendorId = product.sellerId!.id.toString();
-
-                    ChatEntity? existingChat;
-                    try {
-                      final chats = await ref.read(fetchChatsProvider.future);
-                      for (final chat in chats) {
-                        final hasVendor = chat.participants.any(
-                          (participant) => participant.userId?.id == vendorId,
-                        );
-                        final hasCurrentUser = chat.participants.any(
-                          (participant) =>
-                              participant.userId?.id == currentUserId,
-                        );
-
-                        if (hasVendor && hasCurrentUser) {
-                          existingChat = chat;
-                          break;
-                        }
-                      }
-                    } catch (e) {
-                      existingChat = null;
-                    }
-
-                    if (existingChat != null) {
-                      final useCase = getIt<SendMessageUseCase>();
-                      await useCase.call({
-                        'chatId': existingChat.id,
-                        'content':
-                            "I'm interested in this product: ${product.name}",
-                        "productId": product.id,
-                      });
-                      _markContacted(ref, product.id);
-                      Get.to(() => ChatMessagesScreen(
-                            chatId: existingChat!.id,
-                            peerName: product.sellerId?.profile?.name,
-                            peerImage: product.sellerId?.profile?.avatar,
-                          ));
-                    } else {
-                      final createChatUseCase = getIt<CreateChatUseCase>();
-                      final result = await createChatUseCase.call({
-                        'userId': currentUserId,
-                        'participantId': vendorId,
-                        'productId': product.id,
-                      });
-
-                      result.fold(
-                        (failure) {
+                children: [
+                  if (sellerPhone.isNotEmpty) ...[
+                    Expanded(
+                      child: CustomOutlinedButton(
+                        text: 'Call'.tr,
+                        color: AppColor.primary,
+                        textColor: AppColor.primary,
+                        radius: 12,
+                        widget: Icon(
+                          Icons.phone_outlined,
+                          color: AppColor.primary,
+                          size: 20,
+                        ),
+                        onPressed: () {
+                          final phone = sellerPhone;
+                          if (phone.isNotEmpty) {
+                            final countryCode =
+                                product.sellerId?.countryCode ?? '+966';
+                            final fullPhone =
+                                phone.startsWith('+') || phone.startsWith('00')
+                                    ? phone
+                                    : phone.startsWith('0')
+                                        ? '$countryCode${phone.substring(1)}'
+                                        : '$countryCode$phone';
+                            UIHelper.phoneCall(fullPhone);
+                            _markContacted(ref, product.id);
+                          } else {
+                            UIHelper.showGlobalSnackBar(
+                              text: 'Phone number not available'.tr,
+                              color: AppColor.danger,
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                    const Gap(6),
+                  ],
+                  Expanded(
+                    child: CustomFilledButton(
+                      text: 'Chat'.tr,
+                      color: AppColor.primary,
+                      radius: 12,
+                      widget: Icon(
+                        Icons.chat_bubble_outline,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      onPressed: () async {
+                        if (!await requireAccount(GuestAction.message)) return;
+                        final currentUser = getIt<LocalDataManager>().getUser();
+                        if (currentUser == null || product.sellerId == null) {
                           UIHelper.showGlobalSnackBar(
-                            text: 'Failed to create chat'.tr,
+                            text: 'Unable to start chat'.tr,
                             color: Colors.red,
                           );
-                        },
-                        (chat) {
-                          _markContacted(ref, product.id);
-                          Get.to(() => ChatMessagesScreen(
-                                chatId: chat.id,
-                                isNewChat: true,
-                                peerName: product.sellerId?.profile?.name,
-                                peerImage: product.sellerId?.profile?.avatar,
-                              ));
-                        },
-                      );
-                    }
-                  } catch (e) {
-                    UIHelper.showGlobalSnackBar(
-                      text: 'Error: ${e.toString()}'.tr,
-                      color: Colors.red,
-                    );
-                  }
-                },
-              ),
-            ),
-          ],
-        ));
+                          return;
+                        }
+
+                        try {
+                          final currentUserId = currentUser.id.toString();
+                          final vendorId = product.sellerId!.id.toString();
+
+                          ChatEntity? existingChat;
+                          try {
+                            final chats =
+                                await ref.read(fetchChatsProvider.future);
+                            for (final chat in chats) {
+                              final hasVendor = chat.participants.any(
+                                (participant) =>
+                                    participant.userId?.id == vendorId,
+                              );
+                              final hasCurrentUser = chat.participants.any(
+                                (participant) =>
+                                    participant.userId?.id == currentUserId,
+                              );
+
+                              if (hasVendor && hasCurrentUser) {
+                                existingChat = chat;
+                                break;
+                              }
+                            }
+                          } catch (e) {
+                            existingChat = null;
+                          }
+
+                          if (existingChat != null) {
+                            final useCase = getIt<SendMessageUseCase>();
+                            await useCase.call({
+                              'chatId': existingChat.id,
+                              'content':
+                                  "I'm interested in this product: ${product.name}",
+                              "productId": product.id,
+                            });
+                            _markContacted(ref, product.id);
+                            Get.to(() => ChatMessagesScreen(
+                                  chatId: existingChat!.id,
+                                  peerName: product.sellerId?.profile?.name,
+                                  peerImage: product.sellerId?.profile?.avatar,
+                                ));
+                          } else {
+                            final createChatUseCase =
+                                getIt<CreateChatUseCase>();
+                            final result = await createChatUseCase.call({
+                              'userId': currentUserId,
+                              'participantId': vendorId,
+                              'productId': product.id,
+                            });
+
+                            result.fold(
+                              (failure) {
+                                UIHelper.showGlobalSnackBar(
+                                  text: 'Failed to create chat'.tr,
+                                  color: Colors.red,
+                                );
+                              },
+                              (chat) {
+                                _markContacted(ref, product.id);
+                                Get.to(() => ChatMessagesScreen(
+                                      chatId: chat.id,
+                                      isNewChat: true,
+                                      peerName: product.sellerId?.profile?.name,
+                                      peerImage:
+                                          product.sellerId?.profile?.avatar,
+                                    ));
+                              },
+                            );
+                          }
+                        } catch (e) {
+                          UIHelper.showGlobalSnackBar(
+                            text: 'Error: ${e.toString()}'.tr,
+                            color: Colors.red,
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ));
   }
 
   Widget _ownerActions(

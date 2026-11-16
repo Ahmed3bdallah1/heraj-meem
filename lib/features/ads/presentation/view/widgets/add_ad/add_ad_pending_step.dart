@@ -1,6 +1,6 @@
 part of '../../add_ad_screen.dart';
 
-class _AddAdPendingStep extends StatelessWidget {
+class _AddAdPendingStep extends StatefulWidget {
   const _AddAdPendingStep({
     required this.createdAdId,
     required this.publishing,
@@ -14,6 +14,19 @@ class _AddAdPendingStep extends StatelessWidget {
   final bool hidePledge;
   final VoidCallback onViewAd;
   final VoidCallback onPublish;
+
+  @override
+  State<_AddAdPendingStep> createState() => _AddAdPendingStepState();
+}
+
+class _AddAdPendingStepState extends State<_AddAdPendingStep> {
+  bool _accepted = false;
+
+  ValueNotifier<String?> get createdAdId => widget.createdAdId;
+  ValueNotifier<bool> get publishing => widget.publishing;
+  bool get hidePledge => widget.hidePledge;
+  VoidCallback get onViewAd => widget.onViewAd;
+  VoidCallback get onPublish => widget.onPublish;
 
   @override
   Widget build(BuildContext context) {
@@ -53,26 +66,37 @@ class _AddAdPendingStep extends StatelessWidget {
                         ),
                         const Gap(16),
                         if (!hidePledge) ...[
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: AppColor.primary.withValues(alpha: 0.07),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                  color:
-                                      AppColor.primary.withValues(alpha: 0.3)),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  'ad_pledge_text'.tr,
-                                  style: AppFont.font14W600Black,
-                                  textAlign: TextAlign.right,
-                                  textDirection: TextDirection.rtl,
-                                ),
-                                const Gap(4),
-                              ],
+                          InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () => setState(() => _accepted = !_accepted),
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: AppColor.primary.withValues(alpha: 0.07),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                    color: AppColor.primary
+                                        .withValues(alpha: 0.3)),
+                              ),
+                              child: Row(
+                                textDirection: TextDirection.rtl,
+                                children: [
+                                  Checkbox(
+                                    value: _accepted,
+                                    activeColor: AppColor.primary,
+                                    onChanged: (v) =>
+                                        setState(() => _accepted = v ?? false),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      'ad_pledge_text'.tr,
+                                      style: AppFont.font14W600Black,
+                                      textAlign: TextAlign.right,
+                                      textDirection: TextDirection.rtl,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                           const Gap(12),
@@ -80,7 +104,11 @@ class _AddAdPendingStep extends StatelessWidget {
                         CustomFilledButton(
                           text: 'Publish the ad'.tr,
                           isLoading: isPublishing,
-                          onPressed: !canAct || isPublishing ? null : onPublish,
+                          onPressed: !canAct ||
+                                  isPublishing ||
+                                  (!hidePledge && !_accepted)
+                              ? null
+                              : onPublish,
                         ),
                       ],
                     );
