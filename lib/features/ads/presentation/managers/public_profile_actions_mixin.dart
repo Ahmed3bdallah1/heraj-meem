@@ -29,6 +29,7 @@ mixin PublicProfileActionsMixin on ConsumerState<PublicProfileScreen> {
   }
 
   Future<void> callPublisher(PublicProfileModel profile) async {
+    if (!await requireAccount(GuestAction.call)) return;
     final product = widget.product;
     final phone = _fullPhone(
       profile.phone.isNotEmpty

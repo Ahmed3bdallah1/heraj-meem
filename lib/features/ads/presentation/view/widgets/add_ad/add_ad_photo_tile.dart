@@ -15,19 +15,30 @@ class _AddAdPhotoTile extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
-          child: path.startsWith('http')
-              ? ImageOrSvg(
-                  path,
-                  fit: BoxFit.cover,
+          child: isVideoPath(path)
+              ? Container(
+                  color: Colors.black87,
                   width: double.infinity,
                   height: double.infinity,
+                  child: const Icon(
+                    Icons.play_circle_fill,
+                    color: Colors.white,
+                    size: 36,
+                  ),
                 )
-              : Image.file(
-                  File(path),
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                  height: double.infinity,
-                ),
+              : path.startsWith('http')
+                  ? ImageOrSvg(
+                      path,
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      height: double.infinity,
+                    )
+                  : Image.file(
+                      File(path),
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      height: double.infinity,
+                    ),
         ),
         Positioned(
           top: 4,

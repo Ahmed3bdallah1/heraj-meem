@@ -12,6 +12,13 @@ enum GuestAction {
         'Create a free account to chat with sellers and keep all your conversations in one place.',
     analyticsName: 'message',
   ),
+  call(
+    icon: Icons.phone_outlined,
+    titleKey: 'Sign up to call the seller',
+    messageKey:
+        'Create a free account to see seller contact details and call them directly.',
+    analyticsName: 'call',
+  ),
   postAd(
     icon: Icons.campaign_outlined,
     titleKey: 'Sign up to post your ad',

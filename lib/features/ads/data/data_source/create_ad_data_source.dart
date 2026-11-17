@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../config/api_path.dart';
 import '../../../../core/service/local_data_manager.dart';
+import '../../../../core/service/media_utils.dart';
 import '../../../../core/service/localization_service/localization_service.dart';
 import '../../../../core/service/webservice/dio_helper.dart';
 import '../../../../main.dart';
@@ -77,7 +78,7 @@ class CreateAdDataSourceImpl implements CreateAdDataSource {
     ]);
     for (final path in request.imagePaths) {
       form.files.add(
-        MapEntry('images', await MultipartFile.fromFile(path)),
+        MapEntry('images', await _mediaFile(path)),
       );
     }
     final response = await apiClient.post(
@@ -140,7 +141,7 @@ class CreateAdDataSourceImpl implements CreateAdDataSource {
           MapEntry('attributes', jsonEncode(request.attributes)),
       ]);
       for (final path in localImages) {
-        form.files.add(MapEntry('images', await MultipartFile.fromFile(path)));
+        form.files.add(MapEntry('images', await _mediaFile(path)));
       }
       body = form;
     }
@@ -203,4 +204,12 @@ String _adId(dynamic data) {
     if (data['ad'] is Map) return _adId(data['ad']);
   }
   return '';
+}
+
+Future<MultipartFile> _mediaFile(String path) {
+  final mime = mimeTypeForPath(path);
+  return MultipartFile.fromFile(
+    path,
+    contentType: mime == null ? null : DioMediaType.parse(mime),
+  );
 }

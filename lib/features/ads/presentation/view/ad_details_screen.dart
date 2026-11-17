@@ -81,7 +81,8 @@ class AdDetailsScreen extends ConsumerWidget {
                           color: AppColor.primary,
                           size: 20,
                         ),
-                        onPressed: () {
+                        onPressed: () async {
+                          if (!await requireAccount(GuestAction.call)) return;
                           final phone = sellerPhone;
                           if (phone.isNotEmpty) {
                             final countryCode =
