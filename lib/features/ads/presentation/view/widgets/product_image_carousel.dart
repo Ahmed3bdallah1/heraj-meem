@@ -240,12 +240,32 @@ class _ProductImageCarouselState extends ConsumerState<ProductImageCarousel> {
                                 : Colors.transparent)),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
-                      child: ImageOrSvg(
-                        images[index],
-                        height: 80,
-                        width: 80,
-                        fit: BoxFit.cover,
-                      ),
+                      child: isVideoPath(images[index].toString())
+                          ? Container(
+                              height: 80,
+                              width: 80,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    AppColor.primary.withAlpha(200),
+                                    Colors.black.withAlpha(220),
+                                  ],
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.videocam_rounded,
+                                color: Colors.white,
+                                size: 32,
+                              ),
+                            )
+                          : ImageOrSvg(
+                              images[index],
+                              height: 80,
+                              width: 80,
+                              fit: BoxFit.cover,
+                            ),
                     ),
                   ),
                 );

@@ -74,7 +74,7 @@ class CreateAdDataSourceImpl implements CreateAdDataSource {
       MapEntry('showPhone', request.showPhone.toString()),
       // Backend rejects an empty attributes array until it accepts [].
       if (request.attributes.isNotEmpty)
-        MapEntry('attributes', jsonEncode(request.attributes)),
+        MapEntry('attributes', _attributesJson(request.attributes)),
     ]);
     for (final path in request.imagePaths) {
       form.files.add(
@@ -138,7 +138,7 @@ class CreateAdDataSourceImpl implements CreateAdDataSource {
         MapEntry('showPhone', request.showPhone.toString()),
         // Backend rejects an empty attributes array until it accepts [].
         if (request.attributes.isNotEmpty)
-          MapEntry('attributes', jsonEncode(request.attributes)),
+          MapEntry('attributes', _attributesJson(request.attributes)),
       ]);
       for (final path in localImages) {
         form.files.add(MapEntry('images', await _mediaFile(path)));
@@ -205,6 +205,11 @@ String _adId(dynamic data) {
   }
   return '';
 }
+
+/// Multipart requests expect `attributes` as one JSON object
+/// (`{"name": "value"}`), not a list of single-key maps.
+String _attributesJson(List<Map<String, String>> attributes) =>
+    jsonEncode({for (final attribute in attributes) ...attribute});
 
 Future<MultipartFile> _mediaFile(String path) {
   final mime = mimeTypeForPath(path);
