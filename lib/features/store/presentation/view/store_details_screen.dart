@@ -8,6 +8,7 @@ import 'package:heraj_meem/core/service/auth_service.dart';
 import 'package:heraj_meem/features/ads/presentation/view/widgets/product_tile.dart';
 import 'package:heraj_meem/helper/riverpod.dart';
 import 'package:heraj_meem/ui/shared_widgets/container_button.dart';
+import 'package:heraj_meem/ui/shared_widgets/guest/guest_prompt.dart';
 import 'package:heraj_meem/ui/shared_widgets/image_or_svg.dart';
 import 'package:heraj_meem/ui/shared_widgets/shimmer_effect.dart';
 import 'package:heraj_meem/ui/ui.dart';
@@ -141,7 +142,9 @@ class _StoreDetailsScreenState extends ConsumerState<StoreDetailsScreen> {
                                   icon: Icons.phone,
                                   onTap: isOwnStore
                                       ? null
-                                      : () {
+                                      : () async {
+                                          if (!await requireAccount(
+                                              GuestAction.call)) return;
                                           if (store.phone.isNotEmpty) {
                                             UIHelper.phoneCall(store.phone);
                                           }
