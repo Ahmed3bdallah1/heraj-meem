@@ -11,6 +11,8 @@ import 'package:heraj_meem/features/ads/data/models/product_details_model.dart';
 import 'package:heraj_meem/features/ads/data/models/product_model.dart';
 import 'package:heraj_meem/ui/shared_widgets/container_button.dart';
 import 'package:heraj_meem/ui/shared_widgets/image_or_svg.dart';
+import 'package:heraj_meem/core/service/media_utils.dart';
+import 'ad_video_player.dart';
 
 import 'product_badge_widget.dart';
 
@@ -76,7 +78,7 @@ class _ProductImageCarouselState extends ConsumerState<ProductImageCarousel> {
                     height: 350,
                     viewportFraction: 1.0,
                     aspectRatio: 1,
-                    autoPlay: true,
+                    autoPlay: !images.any((e) => isVideoPath(e.toString())),
                     onPageChanged: (index, _) {
                       ref.read(indexChanged.notifier).state = index;
                     }),
@@ -87,13 +89,15 @@ class _ProductImageCarouselState extends ConsumerState<ProductImageCarousel> {
                     borderRadius: BorderRadius.circular(20),
                     child: Container(
                       color: AppColor.white,
-                      child: ImageOrSvg(
-                        image,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        height: 350,
-                        magnifier: true,
-                      ),
+                      child: isVideoPath(image)
+                          ? AdVideoPlayer(url: image)
+                          : ImageOrSvg(
+                              image,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              height: 350,
+                              magnifier: true,
+                            ),
                     ),
                   );
                 },
@@ -236,12 +240,32 @@ class _ProductImageCarouselState extends ConsumerState<ProductImageCarousel> {
                                 : Colors.transparent)),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
-                      child: ImageOrSvg(
-                        images[index],
-                        height: 80,
-                        width: 80,
-                        fit: BoxFit.cover,
-                      ),
+                      child: isVideoPath(images[index].toString())
+                          ? Container(
+                              height: 80,
+                              width: 80,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    AppColor.primary.withAlpha(200),
+                                    Colors.black.withAlpha(220),
+                                  ],
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.videocam_rounded,
+                                color: Colors.white,
+                                size: 32,
+                              ),
+                            )
+                          : ImageOrSvg(
+                              images[index],
+                              height: 80,
+                              width: 80,
+                              fit: BoxFit.cover,
+                            ),
                     ),
                   ),
                 );

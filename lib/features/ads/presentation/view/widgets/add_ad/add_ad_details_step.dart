@@ -34,7 +34,7 @@ class _AddAdDetailsStep extends StatelessWidget {
         TextButton.icon(
           onPressed: onPickImages,
           icon: Icon(Icons.add_photo_alternate, color: AppColor.primary),
-          label: Text('Add Photos'.tr, style: AppFont.font14W600Primary),
+          label: Text('Add Photos or Videos'.tr, style: AppFont.font14W600Primary),
         ),
         const Gap(16),
         ReactiveTextField<String>(

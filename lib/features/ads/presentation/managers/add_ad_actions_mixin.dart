@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 import 'package:heraj_meem/config/app_font.dart';
+import 'package:heraj_meem/core/service/media_utils.dart';
 import 'package:heraj_meem/features/ads/data/models/product_details_model.dart';
 import 'package:heraj_meem/features/ads/domain/entities/create_ad_request.dart';
 import 'package:heraj_meem/features/ads/domain/use_case/create_ad_use_case.dart';
@@ -24,6 +25,8 @@ class AddAdPhoto {
   const AddAdPhoto({required this.path, this.mediaId});
 
   bool get isRemote => path.startsWith('http');
+
+  bool get isVideo => isVideoPath(path);
 }
 
 class AddAdAttributeFocus {
@@ -145,7 +148,7 @@ mixin AddAdActionsMixin on ConsumerState<AddAdScreen> {
   }
 
   Future<void> pickImages() async {
-    final picked = await imagePicker.pickMultiImage();
+    final picked = await imagePicker.pickMultipleMedia();
     if (picked.isEmpty || !mounted) return;
     final room = 20 - photos.value.length;
     if (room <= 0) return;
