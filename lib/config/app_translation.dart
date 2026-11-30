@@ -574,6 +574,28 @@ class Translation extends Translations {
           "Skip for now": "Skip for now",
           "Location services are disabled": "Location services are disabled",
           "Location permission denied": "Location permission denied",
+          // Site Fees Payment
+          "Pay Site Fees": "Pay Site Fees",
+          "Platform fee is 1% of the sale amount after the deal is completed":
+              "Platform fee is 1% of the sale amount after the deal is completed",
+          "Pay within 10 days of receiving the full sale amount. Your obligation ends only after payment.":
+              "Pay within 10 days of receiving the full sale amount. Your obligation ends only after payment.",
+          "Ad reference (optional)": "Ad reference (optional)",
+          "Ad number or link": "Ad number or link",
+          "Sale amount": "Sale amount",
+          "Please enter a valid sale amount": "Please enter a valid sale amount",
+          "Site fee (1%)": "Site fee (1%)",
+          "Continue to pay": "Continue to pay",
+          "Redirecting...": "Redirecting...",
+          "Confirming payment": "Confirming payment",
+          "Payment is not complete until Tap is verified by the server.":
+              "Payment is not complete until Tap is verified by the server.",
+          "Payment completed": "Payment completed",
+          "Amount paid": "Amount paid",
+          "Back to my account": "Back to my account",
+          "Payment failed. You can try again.":
+              "Payment failed. You can try again.",
+          "Could not start payment": "Could not start payment",
         },
         'ar': {
           // Guest mode
@@ -1434,6 +1456,28 @@ class Translation extends Translations {
           "Skip for now": "تخطي الآن",
           "Location services are disabled": "خدمات الموقع معطلة",
           "Location permission denied": "تم رفض إذن الموقع",
+          // Site Fees Payment
+          "Pay Site Fees": "دفع رسوم الموقع",
+          "Platform fee is 1% of the sale amount after the deal is completed":
+              "رسوم المنصة 1% من قيمة البيع بعد إتمام المبايعة",
+          "Pay within 10 days of receiving the full sale amount. Your obligation ends only after payment.":
+              "ادفع الرسوم خلال 10 أيام من استلام كامل مبلغ المبايعة. ذمة المعلن لا تبرأ إلا بعد السداد.",
+          "Ad reference (optional)": "مرجع الإعلان (اختياري)",
+          "Ad number or link": "رقم أو رابط الإعلان",
+          "Sale amount": "مبلغ البيع",
+          "Please enter a valid sale amount": "يرجى إدخال مبلغ بيع صحيح",
+          "Site fee (1%)": "رسوم الموقع (1%)",
+          "Continue to pay": "متابعة الدفع",
+          "Redirecting...": "جاري التحويل...",
+          "Confirming payment": "جاري تأكيد الدفع",
+          "Payment is not complete until Tap is verified by the server.":
+              "لا تُعتبر العملية مكتملة حتى تأكيد Tap من الخادم.",
+          "Payment completed": "تم الدفع",
+          "Amount paid": "المبلغ المسدد",
+          "Back to my account": "العودة لحسابي",
+          "Payment failed. You can try again.":
+              "فشل الدفع. يمكنك المحاولة مرة أخرى.",
+          "Could not start payment": "تعذر بدء عملية الدفع",
         },
       };
 }

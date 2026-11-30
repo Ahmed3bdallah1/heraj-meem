@@ -20,6 +20,7 @@ import '../../../auth/domain/use_cases/login_user_use_case.dart';
 import '../../../auth/presentation/view/login_page.dart';
 import '../../../ads/presentation/view/my_ads_screen.dart';
 import '../../../favorites/presentation/view/favorites_list_screen.dart';
+import '../../../fees/presentation/view/fees_payment_screen.dart';
 import '../../../root/view/root_view.dart';
 import '../../../root/controller/root_controller.dart';
 // import '../../../plans/presentation/view/plans_screen.dart';
@@ -145,6 +146,13 @@ class _MyProfileSectionContent extends ConsumerWidget {
             onTap: () => _open(() => const MyAdsScreen()),
             icon: Icons.campaign_outlined,
             title: 'My Ads'.tr,
+            locked: locked,
+          ),
+          const _SettingsDivider(),
+          SettingsItem(
+            onTap: () => _open(() => const FeesPaymentScreen()),
+            icon: Icons.credit_card_outlined,
+            title: 'Pay Site Fees'.tr,
             locked: locked,
           ),
         ],

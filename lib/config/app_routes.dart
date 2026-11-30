@@ -4,6 +4,7 @@ import '../features/auth/presentation/view/register_page.dart';
 import '../features/categories/presentation/view/all_categories_screen.dart';
 import '../features/categories/presentation/view/category_screen.dart';
 import '../features/favorites/presentation/view/favorites_list_screen.dart';
+import '../features/fees/presentation/view/fees_payment_screen.dart';
 import '../features/notifications/presentation/view/notifications_screen.dart';
 import '../features/offline/no_wifi.dart';
 import '../features/onboarding/view/get_started_screen.dart';
@@ -115,5 +116,9 @@ final List<GetPage> appRoutes = [
   GetPage(
     name: '/notifications',
     page: () => const NotificationsScreen(),
+  ),
+  GetPage(
+    name: '/fees',
+    page: () => const FeesPaymentScreen(),
   ),
 ];

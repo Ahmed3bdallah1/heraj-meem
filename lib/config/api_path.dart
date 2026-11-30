@@ -122,6 +122,8 @@ abstract class ApiPath {
       'bundles/product/$productId';
   static const getCartSuggestions = 'bundles/cart-suggestions';
   static const getMyPayments = 'payments/my-payments';
+  static const feesCheckout = 'fees/checkout';
+  static String paymentDetails(String paymentId) => 'payments/$paymentId';
   static String viewStory(String storyId) => 'stories/$storyId/view';
   static const createStory = 'stories';
   static const getChats = 'chat/conversations';

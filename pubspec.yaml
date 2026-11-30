@@ -40,7 +40,7 @@ dependencies:
   # dots_indicator: ^4.0.1 # UNUSED - No imports found
   # animated_toggle_switch: 0.8.5 # UNUSED - No imports found
   # settings_ui: ^2.0.2 # UNUSED - No imports found
-  # webview_flutter: ^4.10.0 # UNUSED - No imports found
+  webview_flutter: ^4.10.0
   # stylish_bottom_bar: ^1.1.1 # UNUSED - No imports found
   # dotted_border: ^3.1.0 # UNUSED - No imports found
   #  flutter_chat_ui: ^1.6.12
