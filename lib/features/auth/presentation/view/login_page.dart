@@ -1,4 +1,5 @@
 import 'package:awesome_dialog/awesome_dialog.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,7 +20,7 @@ import '../../../../../helper/responsive.dart';
 import '../../../../../ui/shared_widgets/custom_reactive_form_consumer.dart';
 import '../../../../../ui/shared_widgets/custom_text_field.dart';
 import '../../../../../ui/ui.dart';
-import '../../../onboarding/view/get_started_screen.dart' show isUserProvider;
+import '../../../../../core/errors/failure.dart';
 import '../manager/auth_provuder.dart';
 import '../view/widgets/country_code_button.dart';
 import '../view/widgets/otp_bottom_sheet.dart';
@@ -40,6 +41,58 @@ class LoginPage extends ConsumerStatefulWidget {
 class _LoginPageState extends ConsumerState<LoginPage> {
   late final FormGroup formGroup;
   final FocusNode phoneNode = FocusNode();
+  bool _googleBusy = false;
+
+  String _googleErrorText(Object e) {
+    final code = e is Failure ? e.code : null;
+    switch (code) {
+      case 'GOOGLE_NOT_CONFIGURED':
+        return 'Google sign-in is not available right now. Please use your phone number.'
+            .tr;
+      case 'GOOGLE_TOKEN_EXPIRED':
+        return 'Google sign-in expired, please try again'.tr;
+      case 'GOOGLE_EMAIL_UNVERIFIED':
+        return 'Please verify your Google email first'.tr;
+      case 'GOOGLE_EMAIL_REQUIRED':
+        return 'This Google account has no email'.tr;
+      case 'ACCOUNT_BANNED':
+        return 'This account has been banned'.tr;
+      case 'ACCOUNT_SUSPENDED':
+        return 'This account has been suspended'.tr;
+      case 'RATE_LIMITED':
+        return 'Too many requests, try again later'.tr;
+      case 'INVALID_GOOGLE_TOKEN':
+      case 'FIREBASE_TOKEN_NOT_ACCEPTED':
+        return 'Google sign-in failed, please try again'.tr;
+    }
+    return e is Failure ? e.message : 'Google sign-in failed, please try again'.tr;
+  }
+
+  Future<void> _googleSignIn() async {
+    if (_googleBusy) return;
+    setState(() => _googleBusy = true);
+    try {
+      final result = await GoogleSignInService().signInAndGetIdToken();
+      if (result.cancelled) return;
+      if (!result.success || result.idToken == null) {
+        UIHelper.showGlobalSnackBar(
+          text: 'Google sign-in failed, please try again'.tr,
+          color: AppColor.danger,
+        );
+        return;
+      }
+      // Debug builds only: lets you paste the token into Postman (guide 8.2).
+      if (kDebugMode) debugPrint('GOOGLE_ID_TOKEN: ${result.idToken}');
+      await ref.read(authNotifierProvider.notifier).socialLogin(result.idToken!);
+    } catch (e) {
+      UIHelper.showGlobalSnackBar(
+        text: _googleErrorText(e),
+        color: AppColor.danger,
+      );
+    } finally {
+      if (mounted) setState(() => _googleBusy = false);
+    }
+  }
 
   @override
   void initState() {
@@ -94,7 +147,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             top: 0,
             left: 0,
             right: 0,
-            height: height * 0.5,
+            height: height * 0.4,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -111,17 +164,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.black.withAlpha(70),
-                        Colors.black.withAlpha(140),
+                        Colors.black.withAlpha(0),
+                        Colors.black.withAlpha(77),
                       ],
                     ),
                   ),
                 ),
                 SafeArea(
+                  top: false,
                   child: Center(
                       child: Image.asset(
                     Assets.base.logoWhite.path,
-                    width: width * .5,
+                    width: width * .4,
                   )),
                 ),
               ],
@@ -139,43 +193,37 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
             ),
           Positioned(
-            bottom: -height * (ref.watch(isUserProvider) ? .21 : .18),
-            left: -width * .25,
-            right: -width * .25,
-            child: CircleAvatar(
-              radius: height * .5,
-              backgroundColor: AppColor.white,
-            ),
-          ),
-          Positioned(
-            bottom: MediaQuery.of(context).padding.bottom+30,
+            top: height * 0.28,
             left: 0,
             right: 0,
-            child: ReactiveForm(
-              formGroup: formGroup,
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 20).copyWith(bottom: 0),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            bottom: 0,
+            child: Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(60)),
+              ),
+              child: ReactiveForm(
+                formGroup: formGroup,
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(
+                      20, 28, 20, 24 + MediaQuery.of(context).padding.bottom),
                   children: [
                     Text(
                       'Welcome!'.tr,
                       style: AppFont.font24w600Black.copyWith(
                         color: AppColor.primary,
-                        fontSize: 32,
+                        fontSize: 22,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const Gap(12),
+                    const Gap(8),
                     Text(
                       'Please type your phone number'.tr,
                       style: AppFont.font14W500Black.copyWith(
-                        color: AppColor.grey2,
+                        color: const Color(0xff666666),
                       ),
                     ),
-                    const Gap(24),
+                    const Gap(20),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -325,26 +373,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         _SocialCircle(
-                          color: const Color(0xff4285F4),
-                          child: SvgPicture.asset(
-                            Assets.socialMedia.facebook,
-                            width: 20,
-                            height: 20,
-                          ),
-                          onTap: () {},
-                        ),
-                        const Gap(20),
-                        _SocialCircle(
-                          color: const Color(0xff616161),
-                          child: SvgPicture.asset(
-                            Assets.socialMedia.appleSvg,
-                            width: 20,
-                            height: 20,
-                          ),
-                          onTap: () {},
-                        ),
-                        const Gap(20),
-                        _SocialCircle(
                           color: Colors.white,
                           bordered: true,
                           child: SvgPicture.asset(
@@ -352,37 +380,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             width: 20,
                             height: 20,
                           ),
-                          onTap: () async {
-                              try {
-                                final googleSignInService =
-                                    GoogleSignInService();
-                                final result = await googleSignInService
-                                    .signInAndGetIdToken();
-
-                                if (!result.success) {
-                                  print(result.idToken);
-                                  print(result.success);
-                                  print(result.error);
-                                  UIHelper.showGlobalSnackBar(
-                                    text: result.error ??
-                                        'Google sign in cancelled'.tr,
-                                    color: AppColor.danger,
-                                  );
-                                  return;
-                                }
-
-                                await ref
-                                    .read(authNotifierProvider.notifier)
-                                    .socialLogin(result.idToken ?? "");
-                              } catch (e) {
-                                UIHelper.showGlobalSnackBar(
-                                  text:
-                                      'Error signing in with Google: ${e.toString()}'
-                                          .tr,
-                                  color: AppColor.danger,
-                                );
-                              }
-                            },
+                          onTap: () => _googleSignIn(),
                         ),
                       ],
                     ),

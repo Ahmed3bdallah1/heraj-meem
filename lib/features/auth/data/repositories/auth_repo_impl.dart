@@ -129,10 +129,11 @@ class AuthRepoImpl extends AuthRepo {
   }
 
   @override
-  Future<Either<Failure, UserAuthResponseModel>> socialLogin(
-      String idToken) async {
+  Future<Either<Failure, UserAuthResponseModel>> socialLogin(String idToken,
+      {bool create = false, String? displayName}) async {
     try {
-      final res = await dataSource.socialLogin(idToken);
+      final res = await dataSource.socialLogin(idToken,
+          create: create, displayName: displayName);
       return Right(res);
     } catch (e) {
       if (e is DioException) {
@@ -140,6 +141,30 @@ class AuthRepoImpl extends AuthRepo {
       } else {
         return Left(GeneralError(e));
       }
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> requestPhone(String phone) async {
+    try {
+      await dataSource.requestPhone(phone);
+      return const Right(true);
+    } catch (e) {
+      return Left(e is DioException
+          ? ServerFailure.fromDioError(e)
+          : GeneralError(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> verifyPhone(String phone, String code) async {
+    try {
+      await dataSource.verifyPhone(phone, code);
+      return const Right(true);
+    } catch (e) {
+      return Left(e is DioException
+          ? ServerFailure.fromDioError(e)
+          : GeneralError(e));
     }
   }
 }
