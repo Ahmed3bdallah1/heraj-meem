@@ -21,6 +21,19 @@ final isNeedToCompleteProfile = Provider.autoDispose<bool>((ref) {
     profile?.phone == null || profile?.phone == "",
   ].every((e) => e);
 });
+/// Dismissal is stored so the banner stays hidden across restarts.
+final googleBannerDismissedProvider = StateProvider.autoDispose<bool>(
+    (ref) => dataManager.isGoogleBannerDismissed());
+
+/// Google sign-in only gives name and avatar; show the "complete your
+/// profile" banner until the user has added an email (or dismissed it).
+final showGoogleProfileBanner = Provider.autoDispose<bool>((ref) {
+  final user = ref.watch(userProvider);
+  if (user == null || !dataManager.isGoogleLogin()) return false;
+  if (ref.watch(googleBannerDismissedProvider)) return false;
+  return user.email.trim().isEmpty;
+});
+
 final isInReviewProvider = Provider.autoDispose<bool>((ref) {
   if (ref.watch(isNeedToCompleteProfile)) {
     return false;

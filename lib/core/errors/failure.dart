@@ -18,11 +18,15 @@ class StopFailure extends Failure {
 }
 
 class ServerFailure extends Failure {
-  ServerFailure(super.message);
+  ServerFailure(super.message, {super.code, this.statusCode});
+
+  final int? statusCode;
 
   factory ServerFailure.fromDioError(DioException e) {
     logger.e(e.response);
-    if (e.response?.statusCode == 401) {
+    final isGoogleAuth =
+        e.requestOptions.path.contains('auth/google');
+    if (e.response?.statusCode == 401 && !isGoogleAuth) {
       dataManager.removeLoggedUser();
       if (gg.Get.currentRoute != "/$LoginPage") {
         gg.Get.snackbar("Session Expired".tr, "Please login again".tr);
@@ -63,24 +67,32 @@ class ServerFailure extends Failure {
 
   factory ServerFailure.fromResponse(Response<dynamic>? response) {
     String error;
+    String? code;
 
-    if (response?.data['errors'] != null &&
-        response?.data['errors'] is String) {
-      error = response?.data['errors'];
-    } else if (response?.data['message'] != null &&
-        response?.data['message'] is String) {
-      error = response?.data['message'];
+    final body = response?.data;
+    final data = body is Map ? body : const {};
+    final envelope = data['error'] is Map ? data['error'] as Map : null;
+    code = envelope?['code'] is String ? envelope!['code'] as String : null;
+
+    if (envelope?['message'] is String) {
+      error = envelope!['message'] as String;
+    } else if (data['errors'] is String) {
+      error = data['errors'] as String;
+    } else if (data['message'] is String) {
+      error = data['message'] as String;
     } else {
       error = getMessage(response?.statusCode);
     }
-    return ServerFailure(error);
+    return ServerFailure(error,
+        code: code, statusCode: response?.statusCode);
   }
 }
 
 abstract class Failure {
   final String message;
+  final String? code;
 
-  Failure(this.message);
+  Failure(this.message, {this.code});
 
   @override
   String toString() {

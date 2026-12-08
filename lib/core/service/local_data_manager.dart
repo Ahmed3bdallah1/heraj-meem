@@ -60,6 +60,15 @@ abstract class LocalDataManager {
 
   bool getFingerprintEnabled();
 
+  /// True when the current session was started with Google sign-in.
+  bool isGoogleLogin();
+
+  Future<void> setGoogleLogin(bool value);
+
+  bool isGoogleBannerDismissed();
+
+  Future<void> setGoogleBannerDismissed(bool value);
+
   Future<void> setFingerprintEnabled(bool value);
 
   Future addToFavorite(int id);
@@ -195,6 +204,26 @@ class GetStorageManagerImpl extends GetStorageManager {
     final res = getValue<Map<String, dynamic>>(LocalDataManagerKeys.user);
     if (res == null) return null;
     return UserModel.fromJson(res);
+  }
+
+  @override
+  bool isGoogleLogin() {
+    return getValue<bool>(LocalDataManagerKeys.googleLogin) ?? false;
+  }
+
+  @override
+  Future<void> setGoogleLogin(bool value) {
+    return setValue(LocalDataManagerKeys.googleLogin, value);
+  }
+
+  @override
+  bool isGoogleBannerDismissed() {
+    return getValue<bool>(LocalDataManagerKeys.googleBannerDismissed) ?? false;
+  }
+
+  @override
+  Future<void> setGoogleBannerDismissed(bool value) {
+    return setValue(LocalDataManagerKeys.googleBannerDismissed, value);
   }
 
   @override
