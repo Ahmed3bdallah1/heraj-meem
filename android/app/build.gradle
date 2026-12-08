@@ -51,7 +51,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId "com.qeema.heraj.meem"
+        applicationId "com.qeema.heraj.heraj_meem"
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
         minSdkVersion flutter.minSdkVersion
@@ -80,7 +80,10 @@ android {
         }
 
         debug {
-            signingConfig signingConfigs.debug
+            // Sign debug builds with the release (upload) key too, so Google
+            // sign-in only needs one SHA registered. Falls back to the debug
+            // key when key.properties is absent (e.g. on another machine).
+            signingConfig keystoreProperties['storeFile'] ? signingConfigs.release : signingConfigs.debug
         }
         release {
             // Enable code shrinking, obfuscation, and optimization
