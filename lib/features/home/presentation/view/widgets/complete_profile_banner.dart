@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:heraj_meem/core/service/auth_service.dart';
+import 'package:heraj_meem/core/service/local_data_manager.dart';
 import 'package:heraj_meem/features/profile/presentation/view/update_profile_view.dart';
 import '../../../../../config/app_color.dart';
 import '../../../../../config/app_font.dart';
@@ -14,9 +15,9 @@ class CompleteProfileBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final needsToCompleteProfile = ref.watch(isNeedToCompleteProfile);
+    final showBanner = ref.watch(showGoogleProfileBanner);
 
-    if (!needsToCompleteProfile) {
+    if (!showBanner) {
       return const SizedBox.shrink();
     }
 
@@ -76,6 +77,21 @@ class CompleteProfileBanner extends ConsumerWidget {
                       ),
                     ),
                   ],
+                ),
+              ),
+              InkWell(
+                onTap: () async {
+                  await dataManager.setGoogleBannerDismissed(true);
+                  ref.read(googleBannerDismissedProvider.notifier).state = true;
+                },
+                customBorder: const CircleBorder(),
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Icon(
+                    CupertinoIcons.xmark,
+                    color: AppColor.grey2,
+                    size: 16,
+                  ),
                 ),
               ),
             ],

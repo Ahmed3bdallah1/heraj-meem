@@ -1,3 +1,4 @@
+import 'package:heraj_meem/core/service/google_sign_in_service.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:heraj_meem/helper/extensions/adaptive_view.dart';
@@ -343,6 +344,7 @@ class _DeleteAccountSectionContent extends ConsumerWidget {
 
       await getIt<LogOutUserUseCase>().call();
       await localeService.dataManager.removeLoggedUser();
+      await GoogleSignInService().signOut();
     }
 
     Get.offAll(() => const LoginPage());
@@ -649,6 +651,7 @@ class _DeleteAccountSection extends StatelessWidget {
 
       await getIt<LogOutUserUseCase>().call();
       await localeService.dataManager.removeLoggedUser();
+      await GoogleSignInService().signOut();
     }
 
     Get.offAll(() => const LoginPage());

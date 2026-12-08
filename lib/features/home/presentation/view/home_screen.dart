@@ -10,6 +10,7 @@ import 'package:heraj_meem/features/home/presentation/managers/baho_feed_provide
 import 'package:heraj_meem/features/home/presentation/managers/home_logic_mixin.dart';
 
 import 'components/home_header_component.dart';
+import 'widgets/complete_profile_banner.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -44,6 +45,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with HomeLogicMixin {
             child: const CustomScrollView(
               physics: AlwaysScrollableScrollPhysics(),
               slivers: [
+                SliverToBoxAdapter(child: CompleteProfileBanner()),
                 SliverToBoxAdapter(child: HomeHeaderComponent()),
                 SliverToBoxAdapter(child: HomeFeaturedAdsComponent()),
                 SliverToBoxAdapter(child: HomeCategoriesComponent()),

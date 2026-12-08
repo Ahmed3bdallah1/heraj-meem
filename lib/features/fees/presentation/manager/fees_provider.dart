@@ -1,3 +1,4 @@
+import 'package:heraj_meem/features/auth/presentation/view/widgets/add_phone_sheet.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,6 +98,7 @@ class FeesNotifier extends StateNotifier<FeesState> {
 
     return result.fold(
       (failure) {
+        if (isPhoneVerificationRequired(failure)) showAddPhoneSheet();
         state = state.copyWith(
           isSubmitting: false,
           errorMessage: failure.message,
