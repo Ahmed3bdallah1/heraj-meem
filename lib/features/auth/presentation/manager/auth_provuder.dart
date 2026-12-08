@@ -4,7 +4,9 @@ import 'package:heraj_meem/core/service/location_service/location_provider.dart'
 import 'package:heraj_meem/features/auth/presentation/view/widgets/location_request_bottom_sheet.dart';
 import 'package:heraj_meem/models/user_model.dart';
 // import 'package:flutter_firebase_chat/flutter_firebase_chat.dart';
+import '../../../../../core/errors/failure.dart';
 import '../../../../../core/service/auth_service.dart';
+import '../../../../../core/service/google_sign_in_service.dart';
 import '../../../../../core/service/local_data_manager.dart';
 import '../../../../../core/service/fcm_token_service.dart';
 import '../../../../../main.dart';
@@ -13,8 +15,7 @@ import '../../../verify/presentation/pages/verify_view.dart';
 import '../../../root/view/root_view.dart';
 import '../../domain/use_cases/login_user_use_case.dart';
 import '../../domain/use_cases/register_user_use_case.dart';
-import '../../domain/use_cases/select_role_use_case.dart';
-import '../view/widgets/role_selection_bottom_sheet.dart';
+import '../view/widgets/google_create_account_sheet.dart';
 import '../../../onboarding/view/get_started_screen.dart';
 import '../../../../ui/shared_widgets/guest/guest_prompt.dart' show GuestReturnRoute;
 
@@ -85,65 +86,40 @@ class AuthNotifier extends StateNotifier<bool> {
     }
   }
 
-  Future socialLogin(String data) async {
+  /// Google sign-in. [idToken] is the Google ID token.
+  /// Returns normally on cancel; throws a [Failure] on errors.
+  Future socialLogin(String idToken) async {
     state = true;
     try {
-      final res = await getIt<SocialLoginUserUseCase>().call(data);
-      await res.fold((l) {
-        throw l;
-      }, (r) async {
-        // Check if role selection is needed
-        if (r.needsRoleSelection) {
-          // Check if user has already selected role from get started screen
-          final hasPreSelectedRole = dataManager.hasVendorFlowPreference();
-          String? selectedRole;
+      final first = (await getIt<SocialLoginUserUseCase>()
+              .call(SocialLoginParams(idToken)))
+          .fold((l) => throw l, (r) => r);
 
-          if (hasPreSelectedRole) {
-            // Use the pre-selected role from get started screen
-            final isVendor = dataManager.getVendorFlow();
-            selectedRole = isVendor ? 'vendor' : 'customer';
-          } else {
-            // Show bottom sheet to select role
-            selectedRole = await showRoleSelectionBottomSheet();
-          }
+      if (!first.registrationRequired) {
+        await handleUser(first, null, {}, checkIsVerified: true);
+        return;
+      }
 
-          if (selectedRole != null) {
-            // Call select-role API
-            final selectRoleRes =
-                await getIt<SelectRoleUseCase>().call(selectedRole);
-            await selectRoleRes.fold((l) {
-              throw l;
-            }, (roleResponse) async {
-              // Update user with the role response
-              // The token should already be set from the initial social login
-              // Now we need to update the user with the new role
-              final updatedUser = UserAuthResponseModel(
-                token: r.token,
-                user: roleResponse.user,
-                message: roleResponse.message,
-                needsRoleSelection: false,
-              );
+      // Unknown Google identity: nothing was created yet. Ask first.
+      state = false;
+      final name = await showGoogleCreateAccountSheet(
+        googleName: first.googleName,
+        avatarUrl: first.googleAvatar,
+        nameRequired: first.displayNameRequired,
+      );
+      if (name == null) return;
 
-              // Set vendor flow based on selected role
-              if (selectedRole == 'vendor') {
-                await dataManager.setVendorFlow(true);
-              } else {
-                await dataManager.setVendorFlow(false);
-              }
-
-              // Handle the user normally
-              await handleUser(updatedUser, null, {}, checkIsVerified: true);
-            });
-          } else {
-            // User cancelled role selection
-            state = false;
-            return;
-          }
-        } else {
-          // No role selection needed, proceed normally
-          await handleUser(r, null, {}, checkIsVerified: true);
-        }
-      });
+      state = true;
+      final fresh = await GoogleSignInService().getFreshIdToken();
+      if (fresh.cancelled) return;
+      if (!fresh.success || fresh.idToken == null) {
+        throw GeneralError(null, fresh.error);
+      }
+      final created = (await getIt<SocialLoginUserUseCase>().call(
+        SocialLoginParams(fresh.idToken!, create: true, displayName: name),
+      ))
+          .fold((l) => throw l, (r) => r);
+      await handleUser(created, null, {}, checkIsVerified: true);
     } finally {
       state = false;
     }

@@ -53,13 +53,43 @@ class PreLoginUserUseCase
 }
 
 
-class SocialLoginUserUseCase extends UseCaseParam<UserAuthResponseModel, String> {
+class SocialLoginParams {
+  final String idToken;
+  final bool create;
+  final String? displayName;
+
+  const SocialLoginParams(this.idToken, {this.create = false, this.displayName});
+}
+
+class SocialLoginUserUseCase
+    extends UseCaseParam<UserAuthResponseModel, SocialLoginParams> {
   final AuthRepo authRepo;
 
   SocialLoginUserUseCase(this.authRepo);
 
   @override
-  Future<Either<Failure, UserAuthResponseModel>> call(String param) {
-    return authRepo.socialLogin(param);
+  Future<Either<Failure, UserAuthResponseModel>> call(SocialLoginParams param) {
+    return authRepo.socialLogin(param.idToken,
+        create: param.create, displayName: param.displayName);
   }
+}
+
+class RequestPhoneUseCase extends UseCaseParam<bool, String> {
+  final AuthRepo authRepo;
+
+  RequestPhoneUseCase(this.authRepo);
+
+  @override
+  Future<Either<Failure, bool>> call(String phone) =>
+      authRepo.requestPhone(phone);
+}
+
+class VerifyPhoneUseCase extends UseCaseParam<bool, Map<String, String>> {
+  final AuthRepo authRepo;
+
+  VerifyPhoneUseCase(this.authRepo);
+
+  @override
+  Future<Either<Failure, bool>> call(Map<String, String> p) =>
+      authRepo.verifyPhone(p['phone']!, p['code']!);
 }

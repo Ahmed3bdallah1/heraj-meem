@@ -4,8 +4,25 @@ class UserAuthResponseModel {
   bool needsRoleSelection;
   UserModel? user;
 
+  /// Google sign-in only: `AUTHENTICATED` or `REGISTRATION_REQUIRED`.
+  final String? status;
+  final bool isNewUser;
+  final bool displayNameRequired;
+  final String? googleName;
+  final String? googleAvatar;
+
   UserAuthResponseModel(
-      {required this.token, required this.user, this.message,this.needsRoleSelection = false});
+      {required this.token,
+      required this.user,
+      this.message,
+      this.needsRoleSelection = false,
+      this.status,
+      this.isNewUser = false,
+      this.displayNameRequired = false,
+      this.googleName,
+      this.googleAvatar});
+
+  bool get registrationRequired => status == 'REGISTRATION_REQUIRED';
 }
 
 class PreAuthResponseModel {

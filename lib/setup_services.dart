@@ -93,6 +93,11 @@ import 'features/chats/domain/use_case/get_chats_use_case.dart';
 import 'features/chats/domain/use_case/get_chat_messages_use_case.dart';
 import 'features/chats/domain/use_case/send_message_use_case.dart';
 import 'features/chats/domain/use_case/create_chat_use_case.dart';
+import 'features/fees/data/data_source/fees_data_source.dart';
+import 'features/fees/data/repo/fees_repo_imp.dart';
+import 'features/fees/domain/repo/fees_repo.dart';
+import 'features/fees/domain/use_case/checkout_fees_use_case.dart';
+import 'features/fees/domain/use_case/get_payment_status_use_case.dart';
 import 'main.dart';
 
 Future setupLocator() async {
@@ -252,6 +257,10 @@ Future setupLocator() async {
       () => PreLoginUserUseCase(getIt<AuthRepo>()));
   getIt.registerLazySingleton<SocialLoginUserUseCase>(
       () => SocialLoginUserUseCase(getIt<AuthRepo>()));
+  getIt.registerLazySingleton<RequestPhoneUseCase>(
+      () => RequestPhoneUseCase(getIt<AuthRepo>()));
+  getIt.registerLazySingleton<VerifyPhoneUseCase>(
+      () => VerifyPhoneUseCase(getIt<AuthRepo>()));
   getIt.registerLazySingleton<LogOutUserUseCase>(
       () => LogOutUserUseCase(getIt<AuthRepo>()));
   getIt.registerLazySingleton<DeleteAccountUseCase>(
@@ -334,4 +343,14 @@ Future setupLocator() async {
       () => SendMessageUseCase(getIt<ChatsRepo>()));
   getIt.registerLazySingleton<CreateChatUseCase>(
       () => CreateChatUseCase(getIt<ChatsRepo>()));
+
+  /// Fees entity
+  getIt.registerLazySingleton<FeesDataSource>(
+      () => FeesDataSourceImpl(apiService: getIt<ApiService>()));
+  getIt.registerLazySingleton<FeesRepo>(
+      () => FeesRepoImp(dataSource: getIt<FeesDataSource>()));
+  getIt.registerLazySingleton<CheckoutFeesUseCase>(
+      () => CheckoutFeesUseCase(getIt<FeesRepo>()));
+  getIt.registerLazySingleton<GetPaymentStatusUseCase>(
+      () => GetPaymentStatusUseCase(getIt<FeesRepo>()));
 }

@@ -54,13 +54,14 @@ class ProfileHeaderTile extends ConsumerWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        Text(
-                          userPhone,
-                          textDirection: TextDirection.ltr,
-                          style: AppFont.font12w500Grey2,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        if (userPhone.isNotEmpty)
+                          Text(
+                            userPhone,
+                            textDirection: TextDirection.ltr,
+                            style: AppFont.font12w500Grey2,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         if (placeLabel.isNotEmpty) ...[
                           const Gap(4),
                           Row(

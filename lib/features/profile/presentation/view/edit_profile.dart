@@ -25,6 +25,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen>
     with PhoneValidationMixin, TickerProviderStateMixin {
   late final FormGroup formGroup;
   UserModel? _initialUser;
+  bool _phoneOptional = false;
   final nameFocus = FocusNode();
   final phoneFocus = FocusNode();
   final emailFocus = FocusNode();
@@ -45,6 +46,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen>
 
   void _initializeForm() {
     final user = _initialUser;
+    // Social-login accounts have no phone yet; let them add one (optional).
+    _phoneOptional = (user?.phone ?? '').isEmpty;
     final phoneParts = splitStoredPhone(user?.phone, user?.countryCode);
     formGroup = FormGroup({
       'name': FormControl<String>(
@@ -56,7 +59,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen>
         value: user?.image,
       ),
       'phone': FormControl<String>(
-        validators: [Validators.required],
+        validators: [if (!_phoneOptional) Validators.required],
         value: phoneParts.local,
       ),
       'countryCode': FormControl<String>(
@@ -66,7 +69,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen>
       'email': FormControl<String>(
         value: user?.email ?? '',
         validators: [
-          Validators.required,
+          if ((user?.email ?? '').isNotEmpty) Validators.required,
           Validators.email,
         ],
       ),
@@ -76,6 +79,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen>
     });
 
     _setupPhoneValidation();
+
+    // An existing phone is the account identity and can't be changed here;
+    // accounts without one (social login) can add it.
+    if (!_phoneOptional) {
+      formGroup.control('phone').markAsDisabled();
+      formGroup.control('countryCode').markAsDisabled();
+    }
 
     formGroup.setValidators([
       MapNotEqualsValidator(Map.from(formGroup.value)),
@@ -89,27 +99,37 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen>
     countryCodeControl.valueChanges.listen((_) {
       final phoneLength =
           getPhoneLengthForCountryCode(countryCodeControl.value);
-      if (phoneLength != null) {
-        phoneControl.setValidators([
-          Validators.required,
-          Validators.minLength(phoneLength),
-          Validators.maxLength(phoneLength),
-        ]);
-      } else {
-        phoneControl.setValidators([Validators.required]);
-      }
+      phoneControl.setValidators(_phoneValidators(phoneLength));
       phoneControl.updateValueAndValidity();
     });
 
     final initialPhoneLength =
         getPhoneLengthForCountryCode(countryCodeControl.value);
     if (initialPhoneLength != null) {
-      phoneControl.setValidators([
-        Validators.required,
-        Validators.minLength(initialPhoneLength),
-        Validators.maxLength(initialPhoneLength),
-      ]);
+      phoneControl.setValidators(_phoneValidators(initialPhoneLength));
     }
+  }
+
+  List<Validator<dynamic>> _phoneValidators(int? length) {
+    if (!_phoneOptional) {
+      return [
+        Validators.required,
+        if (length != null) ...[
+          Validators.minLength(length),
+          Validators.maxLength(length),
+        ],
+      ];
+    }
+    // Optional: empty is fine, but a typed number must have the right length.
+    return [
+      Validators.delegate((control) {
+        final value = (control.value ?? '').toString();
+        if (value.isEmpty || length == null || value.length == length) {
+          return null;
+        }
+        return {'phoneLength': true};
+      }),
+    ];
   }
 
   @override

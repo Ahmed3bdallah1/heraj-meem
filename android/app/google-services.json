@@ -7,12 +7,17 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:732467824772:android:d3722ef0fc98aa17b65ad1",
+        "mobilesdk_app_id": "1:732467824772:android:0751f9704d565cb8b65ad1",
         "android_client_info": {
-          "package_name": "com.qeema.heraj.meem"
+          "package_name": "com.qeema.heraj.heraj_meem"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "732467824772-pktgamv8ro1t1uhqlpnjif9d8fvogb5c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBQ9b4U4-frUmRVjVLEaC6_bT_2kmbmYh4"
@@ -20,7 +25,79 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "732467824772-pktgamv8ro1t1uhqlpnjif9d8fvogb5c.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "732467824772-6j771sj72vanc8ge8svukgcj1tp2klev.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.qeema.heraj.meem"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:732467824772:android:d3722ef0fc98aa17b65ad1",
+        "android_client_info": {
+          "package_name": "com.qeema.heraj.meem"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "732467824772-f4ni52oqfbltn8vcrmisu7vqqs3hcno8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.qeema.heraj.meem",
+            "certificate_hash": "22ad388c94094660bc15d95f7269e4d007fe9695"
+          }
+        },
+        {
+          "client_id": "732467824772-fgi61otbr0ifkoju4n0okj1fv1vhsacm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.qeema.heraj.meem",
+            "certificate_hash": "62b31cd99c3190c5b54d2112d4889691c1d80f0f"
+          }
+        },
+        {
+          "client_id": "732467824772-navab8mcbpcs7keu25k620it9k9rk89n.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.qeema.heraj.meem",
+            "certificate_hash": "403c5b49cebc4232c336f41916e6e379773cfa21"
+          }
+        },
+        {
+          "client_id": "732467824772-pktgamv8ro1t1uhqlpnjif9d8fvogb5c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQ9b4U4-frUmRVjVLEaC6_bT_2kmbmYh4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "732467824772-pktgamv8ro1t1uhqlpnjif9d8fvogb5c.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "732467824772-6j771sj72vanc8ge8svukgcj1tp2klev.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.qeema.heraj.meem"
+              }
+            }
+          ]
         }
       }
     }

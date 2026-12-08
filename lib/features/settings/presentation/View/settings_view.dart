@@ -1,3 +1,4 @@
+import 'package:heraj_meem/core/service/google_sign_in_service.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:heraj_meem/helper/extensions/adaptive_view.dart';
@@ -20,6 +21,7 @@ import '../../../auth/domain/use_cases/login_user_use_case.dart';
 import '../../../auth/presentation/view/login_page.dart';
 import '../../../ads/presentation/view/my_ads_screen.dart';
 import '../../../favorites/presentation/view/favorites_list_screen.dart';
+import '../../../fees/presentation/view/fees_payment_screen.dart';
 import '../../../root/view/root_view.dart';
 import '../../../root/controller/root_controller.dart';
 // import '../../../plans/presentation/view/plans_screen.dart';
@@ -145,6 +147,13 @@ class _MyProfileSectionContent extends ConsumerWidget {
             onTap: () => _open(() => const MyAdsScreen()),
             icon: Icons.campaign_outlined,
             title: 'My Ads'.tr,
+            locked: locked,
+          ),
+          const _SettingsDivider(),
+          SettingsItem(
+            onTap: () => _open(() => const FeesPaymentScreen()),
+            icon: Icons.credit_card_outlined,
+            title: 'Pay Site Fees'.tr,
             locked: locked,
           ),
         ],
@@ -335,6 +344,7 @@ class _DeleteAccountSectionContent extends ConsumerWidget {
 
       await getIt<LogOutUserUseCase>().call();
       await localeService.dataManager.removeLoggedUser();
+      await GoogleSignInService().signOut();
     }
 
     Get.offAll(() => const LoginPage());
@@ -641,6 +651,7 @@ class _DeleteAccountSection extends StatelessWidget {
 
       await getIt<LogOutUserUseCase>().call();
       await localeService.dataManager.removeLoggedUser();
+      await GoogleSignInService().signOut();
     }
 
     Get.offAll(() => const LoginPage());

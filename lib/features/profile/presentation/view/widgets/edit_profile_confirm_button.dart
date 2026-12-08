@@ -45,11 +45,15 @@ class EditProfileConfirmButton extends StatelessWidget with PhoneValidationMixin
   Future<void> _confirmEditProfile(FormGroup form,WidgetRef ref) async {
     final countryCode = form.control('countryCode').value?.toString();
     final localPhone = form.control('phone').value?.toString();
+    final hasPhone = form.control('phone').enabled &&
+        (localPhone ?? '').trim().isNotEmpty;
     Map<String, dynamic> requestBody = {
       ...form.value,
-      'countryCode': normalizeCountryCode(countryCode),
-      'phone': joinPhone(countryCode, localPhone),
+      if (hasPhone) 'countryCode': normalizeCountryCode(countryCode),
+      if (hasPhone) 'phone': joinPhone(countryCode, localPhone),
     };
+    if (!hasPhone) requestBody.remove('phone');
+    if (!hasPhone) requestBody.remove('countryCode');
     if (form.valid) {
       try {
         ref
@@ -93,11 +97,14 @@ class EditProfileConfirmButton extends StatelessWidget with PhoneValidationMixin
     if (current == null) return;
     final countryCode = form.control('countryCode').value?.toString();
     final localPhone = form.control('phone').value?.toString();
+    final hasPhone = form.control('phone').enabled &&
+        (localPhone ?? '').trim().isNotEmpty;
     final updated = current.copyWithPersonal(
       name: form.control('name').value?.toString() ?? current.name,
       bio: form.control('bio').value?.toString() ?? '',
-      phone: joinPhone(countryCode, localPhone),
-      countryCode: normalizeCountryCode(countryCode),
+      phone: hasPhone ? joinPhone(countryCode, localPhone) : current.phone,
+      countryCode:
+          hasPhone ? normalizeCountryCode(countryCode) : current.countryCode,
       email: form.control('email').value?.toString() ?? current.email,
     );
     await dataManager.setUser(updated);

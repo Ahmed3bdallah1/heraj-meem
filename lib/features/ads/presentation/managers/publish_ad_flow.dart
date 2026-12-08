@@ -1,3 +1,4 @@
+import 'package:heraj_meem/features/auth/presentation/view/widgets/add_phone_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
@@ -18,6 +19,10 @@ Future<void> confirmPublishAd(
     onConfirm: () async {
       final result = await getIt<PublishAdUseCase>().call(adId);
       return result.fold((failure) {
+        if (isPhoneVerificationRequired(failure)) {
+          showAddPhoneSheet();
+          return false;
+        }
         UIHelper.showGlobalSnackBar(
           text: failure.message,
           color: AppColor.danger,

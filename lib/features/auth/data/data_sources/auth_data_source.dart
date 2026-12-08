@@ -17,7 +17,12 @@ String authPhone(Map<String, dynamic> data) {
 abstract class AuthDataSource {
   Future<UserAuthResponseModel> login(Map<String, dynamic> data);
 
-  Future<UserAuthResponseModel> socialLogin(String idToken);
+  Future<UserAuthResponseModel> socialLogin(String idToken,
+      {bool create = false, String? displayName});
+
+  Future<void> requestPhone(String phone);
+
+  Future<void> verifyPhone(String phone, String code);
 
   Future<UserAuthResponseModel> register(Map<String, dynamic> data);
 
@@ -56,55 +61,62 @@ class AuthDataSourceImpl extends AuthDataSource {
   }
 
   @override
-  Future<UserAuthResponseModel> socialLogin(String idsToken) async {
+  Future<UserAuthResponseModel> socialLogin(String idToken,
+      {bool create = false, String? displayName}) async {
     final res = await apiService.post(
       url: ApiPath.googleLogin,
-      requestBody: {"idToken": idsToken},
+      requestBody: {
+        'idToken': idToken,
+        if (create) 'intent': 'CREATE',
+        if (create && displayName != null && displayName.trim().length >= 2)
+          'displayName': displayName.trim(),
+      },
       returnDataOnly: false,
     );
 
-    final responseData = res["data"] as Map<String, dynamic>?;
+    final data = res['data'] as Map<String, dynamic>?;
+    if (data == null) throw Exception('Invalid response: missing data field');
 
-    final tokens = responseData?["tokens"] as Map<String, dynamic>?;
-    if (tokens == null) {
-      throw Exception("Invalid response: missing tokens field");
+    if (data['status'] == 'REGISTRATION_REQUIRED') {
+      final profile = (data['profile'] as Map?) ?? const {};
+      return UserAuthResponseModel(
+        token: null,
+        user: null,
+        status: 'REGISTRATION_REQUIRED',
+        displayNameRequired: data['displayNameRequired'] == true,
+        googleName: profile['displayName'] as String?,
+        googleAvatar: profile['avatarUrl'] as String?,
+      );
     }
 
-    final accessToken = tokens["accessToken"] as String?;
-    if (accessToken == null || accessToken.isEmpty) {
-      throw Exception("Invalid response: missing or empty accessToken");
-    }
-
-    final refreshToken = tokens["refreshToken"] as String?;
-
-    await dataManager.setToken(accessToken);
-    if (refreshToken != null && refreshToken.isNotEmpty) {
-      await dataManager.setRefreshToken(refreshToken);
-    }
-
-    final userData = responseData?["user"] as Map<String, dynamic>?;
-    if (userData == null) {
-      throw Exception("Invalid response: missing user field");
-    }
-
-    final userId = userData["id"] ?? userData["_id"];
-    String userIdString = '';
-    if (userId is int) {
-      userIdString = userId.toString();
-    } else if (userId is String) {
-      userIdString = userId;
-    } else {
-      throw Exception("Invalid response: user ID is missing or invalid");
-    }
-
-    await dataManager.setId(userIdString);
-    final user = UserModel.fromJson(userData);
-
+    final session = await _saveSession(res);
+    await dataManager.setGoogleLogin(true);
+    await dataManager.setGoogleBannerDismissed(false);
     return UserAuthResponseModel(
-        message: res["message"] as String? ?? "Logged in successfully",
-        token: accessToken,
-        needsRoleSelection: res["needsRoleSelection"] as bool? ?? false,
-        user: user);
+      token: session.token,
+      user: session.user,
+      message: session.message,
+      status: 'AUTHENTICATED',
+      isNewUser: data['isNewUser'] == true,
+    );
+  }
+
+  @override
+  Future<void> requestPhone(String phone) async {
+    await apiService.post(
+      url: ApiPath.phoneRequest,
+      requestBody: {'phone': phone},
+      returnDataOnly: false,
+    );
+  }
+
+  @override
+  Future<void> verifyPhone(String phone, String code) async {
+    await apiService.post(
+      url: ApiPath.phoneVerify,
+      requestBody: {'phone': phone, 'code': code},
+      returnDataOnly: false,
+    );
   }
 
   @override
@@ -197,6 +209,7 @@ class AuthDataSourceImpl extends AuthDataSource {
     }
 
     final refreshToken = responseData['refreshToken'] as String?;
+    await dataManager.setGoogleLogin(false);
     await dataManager.setToken(accessToken);
     if (refreshToken != null && refreshToken.isNotEmpty) {
       await dataManager.setRefreshToken(refreshToken);

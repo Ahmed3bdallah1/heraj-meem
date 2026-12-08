@@ -366,7 +366,8 @@ class ApiService {
       final canRefresh = e.response?.statusCode == 401 &&
           !alreadyRetried &&
           !url.contains('auth/refresh') &&
-          !url.contains('auth/otp');
+          !url.contains('auth/otp') &&
+          !url.contains('auth/google');
       if (canRefresh && await _refreshAccessToken()) {
         return _hitApi(
           methodType: methodType,

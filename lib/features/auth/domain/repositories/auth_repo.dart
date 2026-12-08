@@ -5,7 +5,12 @@ import '../../../../../models/user_model.dart';
 abstract class AuthRepo {
   Future<Either<Failure, UserAuthResponseModel>> login(
       Map<String, dynamic> data);
-  Future<Either<Failure, UserAuthResponseModel>> socialLogin(String idToken);
+  Future<Either<Failure, UserAuthResponseModel>> socialLogin(String idToken,
+      {bool create = false, String? displayName});
+
+  Future<Either<Failure, bool>> requestPhone(String phone);
+
+  Future<Either<Failure, bool>> verifyPhone(String phone, String code);
 
   Future<Either<Failure, bool>> logOut();
 
