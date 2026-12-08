@@ -37,28 +37,29 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBo6bl-Jn78VzSpjEKH2qPWGNNMmUC7xYs',
-    appId: '1:520930212972:web:08322f7345688584982c49',
-    messagingSenderId: '520930212972',
-    projectId: 'heraj-turkia',
-    authDomain: 'heraj-turkia.firebaseapp.com',
-    storageBucket: 'heraj-turkia.firebasestorage.app',
+    apiKey: 'AIzaSyDrRyRIFXWqvrG_M3WPY8qsX6EaluwF8Q8',
+    appId: '1:732467824772:web:d31fd1a1408db21fb65ad1',
+    messagingSenderId: '732467824772',
+    projectId: 'heraj-meem',
+    authDomain: 'heraj-meem.firebaseapp.com',
+    storageBucket: 'heraj-meem.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBQ9b4U4-frUmRVjVLEaC6_bT_2kmbmYh4',
-    appId: '1:732467824772:android:d3722ef0fc98aa17b65ad1',
+    appId: '1:732467824772:android:0751f9704d565cb8b65ad1',
     messagingSenderId: '732467824772',
     projectId: 'heraj-meem',
     storageBucket: 'heraj-meem.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCPaBZYTiEo3FIgAW224P1IppnsbF3K4bo',
     appId: '1:732467824772:ios:09c0b545660d9053b65ad1',
     messagingSenderId: '732467824772',
     projectId: 'heraj-meem',
     storageBucket: 'heraj-meem.firebasestorage.app',
+    androidClientId: '732467824772-f4ni52oqfbltn8vcrmisu7vqqs3hcno8.apps.googleusercontent.com',
+    iosClientId: '732467824772-v7qmn5m5eq5i7ips6uandq819d2j6p32.apps.googleusercontent.com',
     iosBundleId: 'app.qeema.heraj.meem',
   );
 }

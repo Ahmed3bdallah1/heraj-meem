@@ -257,6 +257,10 @@ Future setupLocator() async {
       () => PreLoginUserUseCase(getIt<AuthRepo>()));
   getIt.registerLazySingleton<SocialLoginUserUseCase>(
       () => SocialLoginUserUseCase(getIt<AuthRepo>()));
+  getIt.registerLazySingleton<RequestPhoneUseCase>(
+      () => RequestPhoneUseCase(getIt<AuthRepo>()));
+  getIt.registerLazySingleton<VerifyPhoneUseCase>(
+      () => VerifyPhoneUseCase(getIt<AuthRepo>()));
   getIt.registerLazySingleton<LogOutUserUseCase>(
       () => LogOutUserUseCase(getIt<AuthRepo>()));
   getIt.registerLazySingleton<DeleteAccountUseCase>(
