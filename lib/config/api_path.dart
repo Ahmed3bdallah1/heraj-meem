@@ -30,7 +30,9 @@ abstract class ApiPath {
   static const getAdminCategories = "admin-categories/tree";
   static String getCategoryDetails(String catId) => 'categories/$catId';
   static const getUser = 'auth/me';
-  static const googleLogin = 'auth/google/mobile';
+  static const googleLogin = 'auth/google';
+  static const phoneRequest = 'auth/phone/request';
+  static const phoneVerify = 'auth/phone/verify';
   static const selectRole = 'auth/select-role';
   static const sendOTP = 'auth/otp/request';
   static const verifyOTP = 'auth/otp/verify';
@@ -140,5 +142,5 @@ abstract class ApiPath {
 
   // Get this from: Firebase Console -> Authentication -> Sign-in method -> Google -> Web Client ID
   static const googleSignInServerClientId =
-      '520930212972-gipoqiaj6tbt0suhbi0bc9gtoclfl8t3.apps.googleusercontent.com';
+      '732467824772-pktgamv8ro1t1uhqlpnjif9d8fvogb5c.apps.googleusercontent.com';
 }

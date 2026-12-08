@@ -17,4 +17,6 @@ abstract class LocalDataManagerKeys {
   static const String qr = "qr";
   static const String isVendorFlow = "is_vendor_flow";
   static const String guestMode = "guest_mode";
+  static const String googleLogin = "google_login";
+  static const String googleBannerDismissed = "google_banner_dismissed";
 }
