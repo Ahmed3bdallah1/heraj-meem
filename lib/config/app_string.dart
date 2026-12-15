@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 // import 'package:flutter/material.dart';
 
 abstract class AppString {
-  static String get appName => "Heraj Meem".tr;
+  static String get appName => "Baho".tr;
   static String get countryCode => "+20";
 
   static String get currency => " ${"TRY".tr}";
