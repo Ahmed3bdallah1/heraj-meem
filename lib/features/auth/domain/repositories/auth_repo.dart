@@ -6,7 +6,7 @@ abstract class AuthRepo {
   Future<Either<Failure, UserAuthResponseModel>> login(
       Map<String, dynamic> data);
   Future<Either<Failure, UserAuthResponseModel>> socialLogin(String idToken,
-      {bool create = false, String? displayName});
+      {bool create = false, String? displayName, String provider = 'google'});
 
   Future<Either<Failure, bool>> requestPhone(String phone);
 

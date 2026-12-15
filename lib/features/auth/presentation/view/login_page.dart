@@ -1,11 +1,15 @@
 import 'package:awesome_dialog/awesome_dialog.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
+import 'package:heraj_meem/config/feature_flags.dart';
+import 'package:heraj_meem/core/service/apple_sign_in_service.dart';
 import 'package:heraj_meem/core/service/auth_service.dart';
 import 'package:heraj_meem/core/service/google_sign_in_service.dart';
 import 'package:heraj_meem/core/service/local_data_manager.dart';
@@ -66,6 +70,34 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         return 'Google sign-in failed, please try again'.tr;
     }
     return e is Failure ? e.message : 'Google sign-in failed, please try again'.tr;
+  }
+
+  Future<void> _appleSignIn() async {
+    if (_googleBusy) return;
+    setState(() => _googleBusy = true);
+    try {
+      final result = await AppleSignInService().signInAndGetIdToken();
+      if (result.cancelled) return;
+      if (!result.success || result.idToken == null) {
+        UIHelper.showGlobalSnackBar(
+          text: 'Apple sign-in failed, please try again'.tr,
+          color: AppColor.danger,
+        );
+        return;
+      }
+      await ref
+          .read(authNotifierProvider.notifier)
+          .socialLogin(result.idToken!, provider: 'apple');
+    } catch (e) {
+      UIHelper.showGlobalSnackBar(
+        text: e is Failure
+            ? e.message
+            : 'Apple sign-in failed, please try again'.tr,
+        color: AppColor.danger,
+      );
+    } finally {
+      if (mounted) setState(() => _googleBusy = false);
+    }
   }
 
   Future<void> _googleSignIn() async {
@@ -382,6 +414,22 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           ),
                           onTap: () => _googleSignIn(),
                         ),
+                        if (FeatureFlags.appleSignInEnabled &&
+                            !kIsWeb &&
+                            Platform.isIOS) ...[
+                          const Gap(16),
+                          _SocialCircle(
+                            color: Colors.black,
+                            child: SvgPicture.asset(
+                              Assets.socialMedia.appleSvg,
+                              width: 20,
+                              height: 20,
+                              colorFilter: const ColorFilter.mode(
+                                  Colors.white, BlendMode.srcIn),
+                            ),
+                            onTap: () => _appleSignIn(),
+                          ),
+                        ],
                       ],
                     ),
                     const Gap(24),

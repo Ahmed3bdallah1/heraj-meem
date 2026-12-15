@@ -88,11 +88,11 @@ class AuthNotifier extends StateNotifier<bool> {
 
   /// Google sign-in. [idToken] is the Google ID token.
   /// Returns normally on cancel; throws a [Failure] on errors.
-  Future socialLogin(String idToken) async {
+  Future socialLogin(String idToken, {String provider = 'google'}) async {
     state = true;
     try {
       final first = (await getIt<SocialLoginUserUseCase>()
-              .call(SocialLoginParams(idToken)))
+              .call(SocialLoginParams(idToken, provider: provider)))
           .fold((l) => throw l, (r) => r);
 
       if (!first.registrationRequired) {
@@ -110,13 +110,18 @@ class AuthNotifier extends StateNotifier<bool> {
       if (name == null) return;
 
       state = true;
-      final fresh = await GoogleSignInService().getFreshIdToken();
-      if (fresh.cancelled) return;
-      if (!fresh.success || fresh.idToken == null) {
-        throw GeneralError(null, fresh.error);
+      var createToken = idToken;
+      if (provider == 'google') {
+        final fresh = await GoogleSignInService().getFreshIdToken();
+        if (fresh.cancelled) return;
+        if (!fresh.success || fresh.idToken == null) {
+          throw GeneralError(null, fresh.error);
+        }
+        createToken = fresh.idToken!;
       }
       final created = (await getIt<SocialLoginUserUseCase>().call(
-        SocialLoginParams(fresh.idToken!, create: true, displayName: name),
+        SocialLoginParams(createToken,
+            create: true, displayName: name, provider: provider),
       ))
           .fold((l) => throw l, (r) => r);
       await handleUser(created, null, {}, checkIsVerified: true);

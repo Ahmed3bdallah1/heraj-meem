@@ -18,7 +18,7 @@ abstract class AuthDataSource {
   Future<UserAuthResponseModel> login(Map<String, dynamic> data);
 
   Future<UserAuthResponseModel> socialLogin(String idToken,
-      {bool create = false, String? displayName});
+      {bool create = false, String? displayName, String provider = 'google'});
 
   Future<void> requestPhone(String phone);
 
@@ -62,9 +62,11 @@ class AuthDataSourceImpl extends AuthDataSource {
 
   @override
   Future<UserAuthResponseModel> socialLogin(String idToken,
-      {bool create = false, String? displayName}) async {
+      {bool create = false,
+      String? displayName,
+      String provider = 'google'}) async {
     final res = await apiService.post(
-      url: ApiPath.googleLogin,
+      url: provider == 'apple' ? ApiPath.appleLogin : ApiPath.googleLogin,
       requestBody: {
         'idToken': idToken,
         if (create) 'intent': 'CREATE',
@@ -90,8 +92,10 @@ class AuthDataSourceImpl extends AuthDataSource {
     }
 
     final session = await _saveSession(res);
-    await dataManager.setGoogleLogin(true);
-    await dataManager.setGoogleBannerDismissed(false);
+    if (provider == 'google') {
+      await dataManager.setGoogleLogin(true);
+      await dataManager.setGoogleBannerDismissed(false);
+    }
     return UserAuthResponseModel(
       token: session.token,
       user: session.user,

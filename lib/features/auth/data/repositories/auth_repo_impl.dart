@@ -130,10 +130,12 @@ class AuthRepoImpl extends AuthRepo {
 
   @override
   Future<Either<Failure, UserAuthResponseModel>> socialLogin(String idToken,
-      {bool create = false, String? displayName}) async {
+      {bool create = false,
+      String? displayName,
+      String provider = 'google'}) async {
     try {
       final res = await dataSource.socialLogin(idToken,
-          create: create, displayName: displayName);
+          create: create, displayName: displayName, provider: provider);
       return Right(res);
     } catch (e) {
       if (e is DioException) {

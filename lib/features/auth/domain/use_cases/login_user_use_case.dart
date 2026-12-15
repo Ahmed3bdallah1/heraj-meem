@@ -57,8 +57,10 @@ class SocialLoginParams {
   final String idToken;
   final bool create;
   final String? displayName;
+  final String provider;
 
-  const SocialLoginParams(this.idToken, {this.create = false, this.displayName});
+  const SocialLoginParams(this.idToken,
+      {this.create = false, this.displayName, this.provider = 'google'});
 }
 
 class SocialLoginUserUseCase
@@ -70,7 +72,9 @@ class SocialLoginUserUseCase
   @override
   Future<Either<Failure, UserAuthResponseModel>> call(SocialLoginParams param) {
     return authRepo.socialLogin(param.idToken,
-        create: param.create, displayName: param.displayName);
+        create: param.create,
+        displayName: param.displayName,
+        provider: param.provider);
   }
 }
 
