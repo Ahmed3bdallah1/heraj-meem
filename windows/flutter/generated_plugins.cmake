@@ -4,12 +4,10 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   app_links
-  cloud_firestore
   connectivity_plus
   file_selector_windows
-  firebase_auth
   firebase_core
-  flutter_inappwebview_windows
+  firebase_remote_config
   local_auth_windows
   permission_handler_windows
   rive_native
@@ -18,6 +16,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
+  jni
 )
 
 set(PLUGIN_BUNDLED_LIBRARIES)

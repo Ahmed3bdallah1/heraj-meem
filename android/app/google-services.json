@@ -14,6 +14,30 @@
       },
       "oauth_client": [
         {
+          "client_id": "732467824772-es1vkiupggrbjsmcvcicrunudk6sg7si.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.qeema.heraj.heraj_meem",
+            "certificate_hash": "22ad388c94094660bc15d95f7269e4d007fe9695"
+          }
+        },
+        {
+          "client_id": "732467824772-i1t4en4erhthlncsm36ua1tf921j6el8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.qeema.heraj.heraj_meem",
+            "certificate_hash": "403c5b49cebc4232c336f41916e6e379773cfa21"
+          }
+        },
+        {
+          "client_id": "732467824772-kkv9jatlhjov77o26u4f162mhntu6dsv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.qeema.heraj.heraj_meem",
+            "certificate_hash": "62b31cd99c3190c5b54d2112d4889691c1d80f0f"
+          }
+        },
+        {
           "client_id": "732467824772-pktgamv8ro1t1uhqlpnjif9d8fvogb5c.apps.googleusercontent.com",
           "client_type": 3
         }
