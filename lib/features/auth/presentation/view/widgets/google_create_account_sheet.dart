@@ -10,9 +10,11 @@ Future<String?> showGoogleCreateAccountSheet({
   String? googleName,
   String? avatarUrl,
   required bool nameRequired,
+  String provider = 'Google',
 }) {
   return Get.bottomSheet<String>(
     _CreateAccountSheet(
+      provider: provider,
       googleName: googleName,
       avatarUrl: avatarUrl,
       nameRequired: nameRequired,
@@ -23,11 +25,13 @@ Future<String?> showGoogleCreateAccountSheet({
 
 class _CreateAccountSheet extends StatefulWidget {
   const _CreateAccountSheet({
+    required this.provider,
     required this.googleName,
     required this.avatarUrl,
     required this.nameRequired,
   });
 
+  final String provider;
   final String? googleName;
   final String? avatarUrl;
   final bool nameRequired;
@@ -79,8 +83,8 @@ class _CreateAccountSheetState extends State<_CreateAccountSheet> {
           const Gap(8),
           Text(
             widget.googleName != null && widget.googleName!.isNotEmpty
-                ? '${'No Baho account is linked to this Google account yet. Continue as'.tr} ${widget.googleName}'
-                : 'No Baho account is linked to this Google account yet.'.tr,
+                ? '${(widget.provider == 'Apple' ? 'No Baho account is linked to this Apple account yet. Continue as' : 'No Baho account is linked to this Google account yet. Continue as').tr} ${widget.googleName}'
+                : (widget.provider == 'Apple' ? 'No Baho account is linked to this Apple account yet.' : 'No Baho account is linked to this Google account yet.').tr,
             style: AppFont.font14W500Black.copyWith(color: AppColor.grey2),
             textAlign: TextAlign.center,
           ),

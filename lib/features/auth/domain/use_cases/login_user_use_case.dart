@@ -57,10 +57,8 @@ class SocialLoginParams {
   final String idToken;
   final bool create;
   final String? displayName;
-  final String provider;
 
-  const SocialLoginParams(this.idToken,
-      {this.create = false, this.displayName, this.provider = 'google'});
+  const SocialLoginParams(this.idToken, {this.create = false, this.displayName});
 }
 
 class SocialLoginUserUseCase
@@ -72,9 +70,45 @@ class SocialLoginUserUseCase
   @override
   Future<Either<Failure, UserAuthResponseModel>> call(SocialLoginParams param) {
     return authRepo.socialLogin(param.idToken,
-        create: param.create,
-        displayName: param.displayName,
-        provider: param.provider);
+        create: param.create, displayName: param.displayName);
+  }
+}
+
+class AppleLoginParams {
+  final String identityToken;
+  final String challengeId;
+  final bool create;
+  final String? registrationTicket;
+  final String? fullName;
+
+  const AppleLoginParams(this.identityToken, this.challengeId,
+      {this.create = false, this.registrationTicket, this.fullName});
+}
+
+class AppleChallengeUseCase extends UseCaseNoParam<AppleChallenge> {
+  final AuthRepo authRepo;
+
+  AppleChallengeUseCase(this.authRepo);
+
+  @override
+  Future<Either<Failure, AppleChallenge>> call() => authRepo.appleChallenge();
+}
+
+class AppleLoginUseCase
+    extends UseCaseParam<UserAuthResponseModel, AppleLoginParams> {
+  final AuthRepo authRepo;
+
+  AppleLoginUseCase(this.authRepo);
+
+  @override
+  Future<Either<Failure, UserAuthResponseModel>> call(AppleLoginParams param) {
+    return authRepo.appleLogin(
+      identityToken: param.identityToken,
+      challengeId: param.challengeId,
+      create: param.create,
+      registrationTicket: param.registrationTicket,
+      fullName: param.fullName,
+    );
   }
 }
 

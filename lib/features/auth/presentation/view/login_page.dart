@@ -9,7 +9,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:heraj_meem/config/feature_flags.dart';
-import 'package:heraj_meem/core/service/apple_sign_in_service.dart';
 import 'package:heraj_meem/core/service/auth_service.dart';
 import 'package:heraj_meem/core/service/google_sign_in_service.dart';
 import 'package:heraj_meem/core/service/local_data_manager.dart';
@@ -72,27 +71,32 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     return e is Failure ? e.message : 'Google sign-in failed, please try again'.tr;
   }
 
+  String _appleErrorText(Object e) {
+    final code = e is ServerFailure ? e.code : null;
+    switch (code) {
+      case 'APPLE_AUTH_DISABLED':
+        return 'Sign in with Apple is not available yet'.tr;
+      case 'ACCOUNT_BANNED':
+        return 'This account has been banned'.tr;
+      case 'ACCOUNT_SUSPENDED':
+        return 'This account has been suspended'.tr;
+      case 'RATE_LIMITED':
+        return 'Too many requests, try again later'.tr;
+      case 'APPLE_VERIFIED_EMAIL_REQUIRED':
+        return 'Apple did not share a verified email. Remove Baho from Settings > Apple ID > Sign in with Apple, then try again'
+            .tr;
+    }
+    return e is Failure ? e.message : 'Apple sign-in failed, please try again'.tr;
+  }
+
   Future<void> _appleSignIn() async {
     if (_googleBusy) return;
     setState(() => _googleBusy = true);
     try {
-      final result = await AppleSignInService().signInAndGetIdToken();
-      if (result.cancelled) return;
-      if (!result.success || result.idToken == null) {
-        UIHelper.showGlobalSnackBar(
-          text: 'Apple sign-in failed, please try again'.tr,
-          color: AppColor.danger,
-        );
-        return;
-      }
-      await ref
-          .read(authNotifierProvider.notifier)
-          .socialLogin(result.idToken!, provider: 'apple');
+      await ref.read(authNotifierProvider.notifier).appleLogin();
     } catch (e) {
       UIHelper.showGlobalSnackBar(
-        text: e is Failure
-            ? e.message
-            : 'Apple sign-in failed, please try again'.tr,
+        text: _appleErrorText(e),
         color: AppColor.danger,
       );
     } finally {

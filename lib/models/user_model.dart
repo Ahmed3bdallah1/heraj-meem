@@ -11,6 +11,9 @@ class UserAuthResponseModel {
   final String? googleName;
   final String? googleAvatar;
 
+  /// Apple sign-in only: one-time ticket returned with REGISTRATION_REQUIRED.
+  final String? registrationTicket;
+
   UserAuthResponseModel(
       {required this.token,
       required this.user,
@@ -20,9 +23,18 @@ class UserAuthResponseModel {
       this.isNewUser = false,
       this.displayNameRequired = false,
       this.googleName,
-      this.googleAvatar});
+      this.googleAvatar,
+      this.registrationTicket});
 
   bool get registrationRequired => status == 'REGISTRATION_REQUIRED';
+}
+
+/// One-time nonce issued by `POST auth/apple/challenge`.
+class AppleChallenge {
+  final String challengeId;
+  final String nonce;
+
+  const AppleChallenge(this.challengeId, this.nonce);
 }
 
 class PreAuthResponseModel {

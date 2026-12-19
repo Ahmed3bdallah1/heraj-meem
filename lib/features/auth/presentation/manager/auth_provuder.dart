@@ -6,6 +6,7 @@ import 'package:heraj_meem/models/user_model.dart';
 // import 'package:flutter_firebase_chat/flutter_firebase_chat.dart';
 import '../../../../../core/errors/failure.dart';
 import '../../../../../core/service/auth_service.dart';
+import '../../../../../core/service/apple_sign_in_service.dart';
 import '../../../../../core/service/google_sign_in_service.dart';
 import '../../../../../core/service/local_data_manager.dart';
 import '../../../../../core/service/fcm_token_service.dart';
@@ -88,11 +89,11 @@ class AuthNotifier extends StateNotifier<bool> {
 
   /// Google sign-in. [idToken] is the Google ID token.
   /// Returns normally on cancel; throws a [Failure] on errors.
-  Future socialLogin(String idToken, {String provider = 'google'}) async {
+  Future socialLogin(String idToken) async {
     state = true;
     try {
       final first = (await getIt<SocialLoginUserUseCase>()
-              .call(SocialLoginParams(idToken, provider: provider)))
+              .call(SocialLoginParams(idToken)))
           .fold((l) => throw l, (r) => r);
 
       if (!first.registrationRequired) {
@@ -110,19 +111,67 @@ class AuthNotifier extends StateNotifier<bool> {
       if (name == null) return;
 
       state = true;
-      var createToken = idToken;
-      if (provider == 'google') {
-        final fresh = await GoogleSignInService().getFreshIdToken();
-        if (fresh.cancelled) return;
-        if (!fresh.success || fresh.idToken == null) {
-          throw GeneralError(null, fresh.error);
-        }
-        createToken = fresh.idToken!;
+      final fresh = await GoogleSignInService().getFreshIdToken();
+      if (fresh.cancelled) return;
+      if (!fresh.success || fresh.idToken == null) {
+        throw GeneralError(null, fresh.error);
       }
       final created = (await getIt<SocialLoginUserUseCase>().call(
-        SocialLoginParams(createToken,
-            create: true, displayName: name, provider: provider),
+        SocialLoginParams(fresh.idToken!, create: true, displayName: name),
       ))
+          .fold((l) => throw l, (r) => r);
+      await handleUser(created, null, {}, checkIsVerified: true);
+    } finally {
+      state = false;
+    }
+  }
+
+  /// Sign in with Apple (iOS). Flow per the Baho Apple guide: challenge ->
+  /// native sheet (hashed nonce) -> login; unknown identities confirm first and
+  /// are re-sent with the same token and challenge plus the registration ticket.
+  /// Returns normally on cancel; throws a [Failure] on errors.
+  Future appleLogin() async {
+    state = true;
+    try {
+      final challenge = (await getIt<AppleChallengeUseCase>().call())
+          .fold((l) => throw l, (r) => r);
+
+      final apple = await AppleSignInService()
+          .signIn(rawNonce: challenge.nonce);
+      if (apple.cancelled) return;
+      if (!apple.success || apple.idToken == null) {
+        throw GeneralError(null, apple.error);
+      }
+
+      final first = (await getIt<AppleLoginUseCase>().call(AppleLoginParams(
+        apple.idToken!,
+        challenge.challengeId,
+        fullName: apple.fullName,
+      )))
+          .fold((l) => throw l, (r) => r);
+
+      if (!first.registrationRequired) {
+        await handleUser(first, null, {}, checkIsVerified: true);
+        return;
+      }
+
+      state = false;
+      final name = await showGoogleCreateAccountSheet(
+        googleName: first.googleName ?? apple.fullName,
+        avatarUrl: first.googleAvatar,
+        nameRequired: first.displayNameRequired && apple.fullName == null,
+        provider: 'Apple',
+      );
+      if (name == null) return;
+
+      state = true;
+      final created = (await getIt<AppleLoginUseCase>().call(AppleLoginParams(
+        apple.idToken!,
+        challenge.challengeId,
+        create: true,
+        registrationTicket: first.registrationTicket,
+        fullName: name.isNotEmpty ? name : apple.fullName,
+      )))
           .fold((l) => throw l, (r) => r);
       await handleUser(created, null, {}, checkIsVerified: true);
     } finally {

@@ -129,13 +129,49 @@ class AuthRepoImpl extends AuthRepo {
   }
 
   @override
+  Future<Either<Failure, AppleChallenge>> appleChallenge() async {
+    try {
+      return Right(await dataSource.appleChallenge());
+    } catch (e) {
+      if (e is DioException) {
+        return Left(ServerFailure.fromDioError(e));
+      } else {
+        return Left(GeneralError(e));
+      }
+    }
+  }
+
+  @override
+  Future<Either<Failure, UserAuthResponseModel>> appleLogin({
+    required String identityToken,
+    required String challengeId,
+    bool create = false,
+    String? registrationTicket,
+    String? fullName,
+  }) async {
+    try {
+      return Right(await dataSource.appleLogin(
+        identityToken: identityToken,
+        challengeId: challengeId,
+        create: create,
+        registrationTicket: registrationTicket,
+        fullName: fullName,
+      ));
+    } catch (e) {
+      if (e is DioException) {
+        return Left(ServerFailure.fromDioError(e));
+      } else {
+        return Left(GeneralError(e));
+      }
+    }
+  }
+
+  @override
   Future<Either<Failure, UserAuthResponseModel>> socialLogin(String idToken,
-      {bool create = false,
-      String? displayName,
-      String provider = 'google'}) async {
+      {bool create = false, String? displayName}) async {
     try {
       final res = await dataSource.socialLogin(idToken,
-          create: create, displayName: displayName, provider: provider);
+          create: create, displayName: displayName);
       return Right(res);
     } catch (e) {
       if (e is DioException) {

@@ -257,6 +257,10 @@ Future setupLocator() async {
       () => PreLoginUserUseCase(getIt<AuthRepo>()));
   getIt.registerLazySingleton<SocialLoginUserUseCase>(
       () => SocialLoginUserUseCase(getIt<AuthRepo>()));
+  getIt.registerLazySingleton<AppleChallengeUseCase>(
+      () => AppleChallengeUseCase(getIt<AuthRepo>()));
+  getIt.registerLazySingleton<AppleLoginUseCase>(
+      () => AppleLoginUseCase(getIt<AuthRepo>()));
   getIt.registerLazySingleton<RequestPhoneUseCase>(
       () => RequestPhoneUseCase(getIt<AuthRepo>()));
   getIt.registerLazySingleton<VerifyPhoneUseCase>(

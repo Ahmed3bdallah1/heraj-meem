@@ -18,7 +18,17 @@ abstract class AuthDataSource {
   Future<UserAuthResponseModel> login(Map<String, dynamic> data);
 
   Future<UserAuthResponseModel> socialLogin(String idToken,
-      {bool create = false, String? displayName, String provider = 'google'});
+      {bool create = false, String? displayName});
+
+  Future<AppleChallenge> appleChallenge();
+
+  Future<UserAuthResponseModel> appleLogin({
+    required String identityToken,
+    required String challengeId,
+    bool create = false,
+    String? registrationTicket,
+    String? fullName,
+  });
 
   Future<void> requestPhone(String phone);
 
@@ -62,11 +72,9 @@ class AuthDataSourceImpl extends AuthDataSource {
 
   @override
   Future<UserAuthResponseModel> socialLogin(String idToken,
-      {bool create = false,
-      String? displayName,
-      String provider = 'google'}) async {
+      {bool create = false, String? displayName}) async {
     final res = await apiService.post(
-      url: provider == 'apple' ? ApiPath.appleLogin : ApiPath.googleLogin,
+      url: ApiPath.googleLogin,
       requestBody: {
         'idToken': idToken,
         if (create) 'intent': 'CREATE',
@@ -92,10 +100,72 @@ class AuthDataSourceImpl extends AuthDataSource {
     }
 
     final session = await _saveSession(res);
-    if (provider == 'google') {
-      await dataManager.setGoogleLogin(true);
-      await dataManager.setGoogleBannerDismissed(false);
+    await dataManager.setGoogleLogin(true);
+    await dataManager.setGoogleBannerDismissed(false);
+    return UserAuthResponseModel(
+      token: session.token,
+      user: session.user,
+      message: session.message,
+      status: 'AUTHENTICATED',
+      isNewUser: data['isNewUser'] == true,
+    );
+  }
+
+  @override
+  Future<AppleChallenge> appleChallenge() async {
+    final res = await apiService.post(
+      url: ApiPath.appleChallenge,
+      requestBody: <String, dynamic>{},
+      returnDataOnly: false,
+    );
+    final data = res['data'] as Map<String, dynamic>?;
+    final id = data?['challengeId'] as String?;
+    final nonce = data?['nonce'] as String?;
+    if (id == null || nonce == null) {
+      throw Exception('Invalid response: missing challenge');
     }
+    return AppleChallenge(id, nonce);
+  }
+
+  @override
+  Future<UserAuthResponseModel> appleLogin({
+    required String identityToken,
+    required String challengeId,
+    bool create = false,
+    String? registrationTicket,
+    String? fullName,
+  }) async {
+    final name = fullName?.trim();
+    final res = await apiService.post(
+      url: ApiPath.appleLogin,
+      requestBody: {
+        'identityToken': identityToken,
+        'challengeId': challengeId,
+        if (create) 'intent': 'CREATE',
+        if (create && registrationTicket != null)
+          'registrationTicket': registrationTicket,
+        if (name != null && name.isNotEmpty) 'fullName': name,
+      },
+      returnDataOnly: false,
+    );
+
+    final data = res['data'] as Map<String, dynamic>?;
+    if (data == null) throw Exception('Invalid response: missing data field');
+
+    if (data['status'] == 'REGISTRATION_REQUIRED') {
+      final profile = (data['profile'] as Map?) ?? const {};
+      return UserAuthResponseModel(
+        token: null,
+        user: null,
+        status: 'REGISTRATION_REQUIRED',
+        displayNameRequired: data['profileNameRequired'] == true,
+        googleName: profile['displayName'] as String?,
+        googleAvatar: profile['avatarUrl'] as String?,
+        registrationTicket: data['registrationTicket'] as String?,
+      );
+    }
+
+    final session = await _saveSession(res);
     return UserAuthResponseModel(
       token: session.token,
       user: session.user,
