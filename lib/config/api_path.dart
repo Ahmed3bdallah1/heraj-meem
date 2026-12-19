@@ -31,7 +31,7 @@ abstract class ApiPath {
   static String getCategoryDetails(String catId) => 'categories/$catId';
   static const getUser = 'auth/me';
   static const googleLogin = 'auth/google';
-  // Assumed to mirror auth/google; confirm with the Baho backend team.
+  static const appleChallenge = 'auth/apple/challenge';
   static const appleLogin = 'auth/apple';
   static const phoneRequest = 'auth/phone/request';
   static const phoneVerify = 'auth/phone/verify';
