@@ -1,10 +1,17 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
-/// Native Sign in with Apple (iOS). Returns Apple's identity token (a JWT whose
-/// audience is the app bundle id) for the backend to verify.
+/// Native Sign in with Apple (iOS). The backend issues a one-time nonce; Apple
+/// must receive its lowercase-hex SHA-256 and signs that into the identity
+/// token, which is what the backend verifies.
 class AppleSignInService {
-  Future<AppleIdTokenResult> signInAndGetIdToken() async {
+  static String _sha256Hex(String input) =>
+      sha256.convert(utf8.encode(input)).toString();
+
+  Future<AppleIdTokenResult> signIn({required String rawNonce}) async {
     try {
       if (!await SignInWithApple.isAvailable()) {
         return AppleIdTokenResult(
@@ -18,6 +25,7 @@ class AppleSignInService {
           AppleIDAuthorizationScopes.email,
           AppleIDAuthorizationScopes.fullName,
         ],
+        nonce: _sha256Hex(rawNonce),
       );
 
       final idToken = credential.identityToken;
@@ -27,12 +35,18 @@ class AppleSignInService {
           error: 'Failed to retrieve identityToken from Apple Sign-In',
         );
       }
+
+      // Apple only returns the name the first time the user authorizes the app.
+      final fullName = [credential.givenName, credential.familyName]
+          .whereType<String>()
+          .map((s) => s.trim())
+          .where((s) => s.isNotEmpty)
+          .join(' ');
+
       return AppleIdTokenResult(
         success: true,
         idToken: idToken,
-        email: credential.email,
-        givenName: credential.givenName,
-        familyName: credential.familyName,
+        fullName: fullName.isEmpty ? null : fullName,
       );
     } on SignInWithAppleAuthorizationException catch (e) {
       if (e.code == AuthorizationErrorCode.canceled) {
@@ -58,18 +72,14 @@ class AppleIdTokenResult {
   final bool success;
   final bool cancelled;
   final String? idToken;
-  final String? email;
-  final String? givenName;
-  final String? familyName;
+  final String? fullName;
   final String? error;
 
   AppleIdTokenResult({
     required this.success,
     this.cancelled = false,
     this.idToken,
-    this.email,
-    this.givenName,
-    this.familyName,
+    this.fullName,
     this.error,
   });
 }

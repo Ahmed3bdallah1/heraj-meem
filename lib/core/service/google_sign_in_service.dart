@@ -35,7 +35,10 @@ class GoogleSignInService {
       // On Android, some config errors (missing SHA-1, wrong serverClientId)
       // surface as "canceled", so keep a trace in debug builds.
       debugPrint('GoogleSignIn failed: ${e.code.name} ${e.description}');
-      if (e.code == GoogleSignInExceptionCode.canceled) {
+      // "Account reauth failed" (16) also arrives as canceled but is not the
+      // user backing out: the device's Google account needs re-verifying.
+      final reauth = (e.description ?? '').toLowerCase().contains('reauth');
+      if (e.code == GoogleSignInExceptionCode.canceled && !reauth) {
         return const GoogleIdTokenResult(success: false, cancelled: true);
       }
       return GoogleIdTokenResult(
